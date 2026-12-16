@@ -1,0 +1,99 @@
+<!DOCTYPE html>
+<html lang="hi">
+<head>
+<meta charset="UTF-8">
+<title>अमित जन सेवा केंद्र - डिजिटल फॉर्म पोर्टल</title>
+<style>
+*{box-sizing:border-box;font-family:'Segoe UI','Nirmala UI','Mangal',sans-serif}
+body{margin:0;background:#eef2f7;color:#222}
+.topbar{background:linear-gradient(135deg,#1a73e8,#0d47a1);color:#fff;padding:18px 25px;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:12px;box-shadow:0 3px 10px rgba(0,0,0,0.15)}
+.topbar h1{margin:0;font-size:22px}
+.topbar p{margin:3px 0 0;font-size:13px;opacity:0.9}
+.search-box{padding:9px 14px;border:none;border-radius:6px;width:280px;font-size:14px;outline:none}
+.container{max-width:1100px;margin:22px auto;padding:0 18px}
+.notice-bar{background:#fff8e1;border-left:5px solid #ffb300;padding:10px 15px;border-radius:6px;margin-bottom:20px;font-size:13.5px;box-shadow:0 2px 6px rgba(0,0,0,0.05)}
+.section-title{font-size:16px;font-weight:700;color:#1a73e8;margin:22px 0 12px;border-bottom:2px solid #d2e3fc;padding-bottom:5px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:15px}
+.card{background:#fff;border-radius:10px;padding:18px;text-decoration:none;color:#222;box-shadow:0 3px 8px rgba(0,0,0,0.08);border:1px solid #e0e6ed;transition:0.2s;display:flex;flex-direction:column;justify-content:space-between}
+.card:hover{transform:translateY(-3px);border-color:#1a73e8;box-shadow:0 6px 15px rgba(26,115,232,0.18)}
+.icon{font-size:32px;margin-bottom:10px}
+.card h3{margin:0 0 6px;font-size:16px;color:#0d47a1}
+.card p{margin:0;font-size:12.5px;color:#555;line-height:1.4}
+.badge{display:inline-block;margin-top:10px;font-size:11px;font-weight:bold;padding:3px 8px;border-radius:4px;background:#e6f4ea;color:#137333;width:fit-content}
+.badge-ucl{background:#fce8e6;color:#c5221f}
+.footer{text-align:center;font-size:12px;color:#666;margin:35px 0 15px}
+</style>
+</head>
+<body>
+<div class="topbar">
+<div>
+<h1>🖥️ अमित जन सेवा केंद्र — फॉर्म डैशबोर्ड</h1>
+<p>मोहम्मदी, जिला खीरी • सभी ऑटो-फिल प्रार्थना पत्र व दस्तावेज़ एक क्लिक पर</p>
+</div>
+<input type="text" class="search-box" id="searchInput" placeholder="🔍 फॉर्म का नाम खोजें..." onkeyup="filterCards()">
+</div>
+
+<div class="container">
+<div class="notice-bar">
+📌 <b>ऑपरेटर सूचना:</b> किसी भी कार्ड पर क्लिक करने पर फॉर्म नए टैब में खुलेगा। इंग्लिश में लिखकर <b>Space</b> दबाते ही हिंदी टाइपिंग अपने आप काम करेगी।
+</div>
+
+<div class="section-title">आधार UCL व ऑपरेटर मैनेजमेंट</div>
+<div class="grid">
+<a href="pac-manager.html" target="_blank" class="card">
+<div><div class="icon">🔐</div><h3>Aadhaar PAC Manager</h3><p>8-डिजिट CSC PAC कोड सेव करें, 1-क्लिक कॉपी करें और Used स्टॉक ट्रैक करें (Google Sheet सिंक)</p></div>
+<span class="badge badge-ucl">🟢 लाइव सिस्टम (UCL)</span>
+</a>
+
+<a href="aadhar-log.html" target="_blank" class="card">
+<div><div class="icon">📋</div><h3>Aadhaar Log (रजिस्टर)</h3><p>आधार अपडेट व एनरोलमेंट का दैनिक लॉग रिकॉर्ड, स्लिप विवरण व कस्टमर ट्रैकिंग रजिस्टर</p></div>
+<span class="badge badge-ucl">🟢 लाइव सिस्टम (UCL)</span>
+</a>
+</div>
+
+<div class="section-title">तहसील, प्रमाण पत्र व शपथ पत्र</div>
+<div class="grid">
+<a href="ghoshna-patra.html" target="_blank" class="card">
+<div><div class="icon">📄</div><h3>स्वप्रमाणित घोषणा पत्र</h3><p>आय, जाति व निवास प्रमाण पत्र हेतु ऑटो-फिल घोषणा पत्र (हस्ताक्षर अपलोड सहित)</p></div>
+<span class="badge">✅ तैयार (Ready)</span>
+</a>
+
+<a href="pan-affidavit.html" target="_blank" class="card">
+<div><div class="icon">⚖️</div><h3>PAN Card Affidavit</h3><p>नए PAN कार्ड (जन्मतिथि प्रमाण) व नाम/जन्मतिथि सुधार हेतु शपथ पत्र</p></div>
+<span class="badge">✅ तैयार (Ready)</span>
+</a>
+
+<a href="universal-estamp.html" target="_blank" class="card">
+<div><div class="icon">📜</div><h3>Universal e-Stamp (कोई भी नया मैटर)</h3><p>हिंदी या इंग्लिश में कोई भी नया शपथ पत्र/स्टाम्प मैटर टाइप या पेस्ट कर A4 ई-स्टाम्प पर प्रिंट करें</p></div>
+<span class="badge">✅ तैयार (Ready)</span>
+</a>
+</div>
+
+<div class="section-title">विद्युत विभाग व बैंक प्रार्थना पत्र</div>
+<div class="grid">
+<a href="bijli-application.html" target="_blank" class="card">
+<div><div class="icon">⚡</div><h3>विद्युत बिल सुधार पत्र</h3><p>बिल संशोधन, मीटर खराबी व बकाया सुधार हेतु उपखंड अधिकारी को प्रार्थना पत्र</p></div>
+<span class="badge">✅ तैयार (Ready)</span>
+</a>
+
+<a href="bank-transfer.html" target="_blank" class="card">
+<div><div class="icon">🏦</div><h3>बैंक प्रार्थना पत्र (5-in-1)</h3><p>खाता ट्रांसफर, खाता बंद, मोबाइल अपडेट, स्टेटमेंट व खाता बड़ा करने हेतु आवेदन</p></div>
+<span class="badge">✅ तैयार (Ready)</span>
+</a>
+</div>
+
+<div class="footer">अमित जन सेवा केंद्र • ऑफलाइन डिजिटल फॉर्म सिस्टम</div>
+</div>
+
+<script>
+function filterCards(){
+var q=document.getElementById('searchInput').value.toLowerCase();
+var cards=document.querySelectorAll('.card');
+for(var i=0;i<cards.length;i++){
+var txt=cards[i].innerText.toLowerCase();
+cards[i].style.display=txt.indexOf(q)>-1?'flex':'none';
+}
+}
+</script>
+</body>
+</html>

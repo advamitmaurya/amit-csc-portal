@@ -1,0 +1,619 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Aadhaar Form 1 - Complete Portal</title>
+<style>
+*{box-sizing:border-box;font-family:Arial,Helvetica,sans-serif}
+body{margin:0;padding:12px;background:#f0f2f5;display:flex;gap:16px;flex-wrap:wrap}
+.form-panel{flex:1;min-width:340px;max-width:440px;background:#fff;padding:14px;border-radius:8px;box-shadow:0 4px 12px rgba(0,0,0,0.1);height:fit-content}
+.form-panel h2{margin-top:0;color:#1a73e8;font-size:17px;border-bottom:2px solid #e8f0fe;padding-bottom:6px}
+.queue-box{background:#e8f5e9;border:1px solid #a5d6a7;padding:8px;border-radius:6px;margin-bottom:10px}
+.queue-top{display:flex;gap:6px;margin-bottom:5px;align-items:center}
+.btn-refresh{background:#2e7d32;color:#fff;border:none;padding:6px 10px;border-radius:4px;font-weight:bold;cursor:pointer;font-size:12px}
+.queue-select{width:100%;padding:6px;font-weight:bold;border:1px solid #2e7d32;border-radius:4px;font-size:12.5px}
+.grid-2{display:grid;grid-template-columns:1fr 1fr;gap:7px}
+.form-group{margin-bottom:7px}
+label{display:block;font-size:11.5px;font-weight:700;color:#333;margin-bottom:2px}
+input[type="text"],select{width:100%;padding:5px 7px;border:1px solid #ccc;border-radius:4px;font-size:12.5px}
+input.up{text-transform:uppercase}
+.chk-grid{display:grid;grid-template-columns:1fr 1fr;gap:4px;background:#f8fbff;padding:6px;border:1px solid #d2e3fc;border-radius:4px;font-size:11.5px}
+.chk-grid label{font-weight:normal;display:flex;align-items:center;gap:4px;margin:0;cursor:pointer}
+input[type="file"]{width:100%;padding:3px;border:1px dashed #1a73e8;border-radius:4px;font-size:11px;background:#f8fbff}
+.cal-bar{background:#fff8e1;border:1px solid #ffe082;padding:7px;border-radius:5px;margin-bottom:8px;display:flex;gap:5px;flex-wrap:wrap;align-items:center}
+.cal-btn{padding:5px 7px;font-size:11px;border-radius:4px;border:none;cursor:pointer;font-weight:bold}
+.btn-save{background:#2e7d32;color:#fff}
+.btn-sample{background:#1a73e8;color:#fff}
+.btn-reset-pos{background:#ffebee;color:#c62828}
+.btn-group{display:flex;gap:10px;margin-top:10px}
+button.main-btn{flex:1;padding:10px;border:none;border-radius:5px;font-size:14px;font-weight:bold;cursor:pointer}
+.btn-print{background:#1a73e8;color:#fff}
+.btn-clear{background:#e0e0e0;color:#333}
+
+/* Print History Box */
+.history-box{margin-top:14px;border-top:2px solid #e8f0fe;padding-top:10px}
+.history-header{display:flex;justify-content:space-between;align-items:center;margin-bottom:6px}
+.history-header h3{margin:0;font-size:14px;color:#1a73e8}
+.badge{background:#1a73e8;color:#fff;padding:2px 8px;border-radius:12px;font-size:12px;font-weight:bold}
+.hist-actions{display:flex;gap:6px;margin-bottom:6px}
+.btn-csv{background:#2e7d32;color:#fff;border:none;padding:5px 8px;border-radius:4px;font-size:11.5px;font-weight:bold;cursor:pointer;flex:1}
+.btn-del-hist{background:#ffebee;color:#c62828;border:none;padding:5px 8px;border-radius:4px;font-size:11.5px;font-weight:bold;cursor:pointer}
+.hist-table-wrap{max-height:180px;overflow-y:auto;border:1px solid #ddd;border-radius:4px}
+table.hist-table{width:100%;border-collapse:collapse;font-size:11px}
+table.hist-table th{background:#f1f3f4;position:sticky;top:0;padding:5px;text-align:left;border-bottom:1px solid #ccc}
+table.hist-table td{padding:5px;border-bottom:1px solid #eee}
+
+/* A4 Canvas */
+.preview-panel{flex:2;min-width:650px;display:flex;justify-content:center}
+.a4-canvas{width:210mm;height:297mm;background:#fff;box-shadow:0 4px 12px rgba(0,0,0,0.15);border:1px solid #ddd;position:relative;overflow:hidden}
+.bg-img{position:absolute;top:0;left:0;width:210mm;height:297mm;object-fit:fill;z-index:1;pointer-events:none}
+.overlay-layer{position:absolute;top:0;left:0;width:210mm;height:297mm;z-index:10}
+
+/* Movable Items */
+.drag-item{
+  position:absolute;
+  cursor:grab;
+  user-select:none;
+  min-width:14px;
+  min-height:14px;
+  border:1px dashed rgba(26,115,232,0.55);
+  background:rgba(26,115,232,0.06);
+  z-index:20;
+}
+.drag-item:active{cursor:grabbing}
+.drag-item:hover,.drag-item.selected{
+  border:1.5px solid #d93025;
+  background:rgba(217,48,37,0.15);
+  z-index:30;
+}
+.fld{font-weight:bold;color:#000;font-size:10.5px;text-transform:uppercase;letter-spacing:0.3px;white-space:nowrap}
+.tick{font-weight:900;color:#000;font-size:11.5px}
+.box-row{display:flex;font-weight:bold;color:#000;font-size:11.5px;font-family:'Courier New',Courier,monospace}
+.box-row span{display:inline-block;text-align:center;min-height:14px}
+.sig-ov{max-height:22px;max-width:115px;object-fit:contain;display:none}
+
+@media print{
+  @page{size:A4 portrait;margin:0}
+  body{background:none;padding:0}
+  .form-panel{display:none!important}
+  .preview-panel{width:100%;min-width:unset}
+  .a4-canvas{box-shadow:none;border:none;width:210mm;height:297mm}
+  .drag-item{border:none!important;background:none!important}
+  .no-print-bg .bg-img{display:none!important}
+}
+</style>
+</head>
+<body>
+
+<div class="form-panel">
+<h2>🪪 Aadhaar Form 1 (Complete Portal)</h2>
+
+<!-- ONLINE CUSTOMER QUEUE -->
+<div class="queue-box">
+  <div class="queue-top">
+    <button type="button" class="btn-refresh" onclick="fetchOnlineQueue()">🔄 Refresh Customer List</button>
+    <span id="q_status" style="font-size:11px;color:#2e7d32">Google Sheet Sync</span>
+  </div>
+  <select id="online_queue" class="queue-select" onchange="fillFromOnline()">
+    <option value="">-- Customer Chunein (Auto-Fill) --</option>
+  </select>
+</div>
+
+<div class="cal-bar">
+<button type="button" class="cal-btn btn-sample" onclick="fillSampleData()">👁️ Sample Data</button>
+<button type="button" class="cal-btn btn-save" onclick="savePos()">💾 Save Positions</button>
+<button type="button" class="cal-btn btn-reset-pos" onclick="resetPos()">↺ Reset</button>
+<label style="font-weight:normal;margin:0;font-size:11px"><input type="checkbox" id="chk_print_bg" checked onchange="toggleBgPrint()"> Print BG</label>
+<div style="width:100%;margin-top:4px;font-size:11px">
+<b>Aadhaar Box Spacing:</b> <span id="lbl_uidw">3.85</span> mm
+<input type="range" id="in_uidw" min="3.2" max="4.5" step="0.05" value="3.85" oninput="upd()" style="width:100%">
+</div>
+<div style="width:100%;font-size:10.5px;color:#5d4037">
+  💡 <b>Set Karne Ka Tarika:</b> Pehle <b>Sample Data</b> dabayein, kisi box ko mouse se khiskayein ya click karke <b>Arrow Keys (↑ ↓ ← →)</b> se set karke <b>Save Positions</b> dabayein.
+</div>
+</div>
+
+<div class="form-group">
+<label>0. Khali Form Image (Auto-Saves in Browser)</label>
+<input type="file" accept="image/*" onchange="loadBg(this)">
+</div>
+
+<div class="grid-2">
+<div class="form-group"><label>1. Purpose</label><select id="in_purpose" onchange="upd()"><option value="update">Update</option><option value="enrol">Enrolment</option></select></div>
+<div class="form-group"><label>2. Gender</label><select id="in_gender" onchange="upd()"><option value="M">Male</option><option value="F">Female</option><option value="T">Transgender</option></select></div>
+</div>
+
+<div class="grid-2">
+<div class="form-group"><label>3(a). Full Name (Capital)</label><input type="text" class="up" id="in_name" placeholder="e.g. AMIT KUMAR" oninput="upd()"></div>
+<div class="form-group"><label>3(c). DOB (DDMMYYYY)</label><input type="text" id="in_dob" maxlength="8" placeholder="DDMMYYYY" oninput="this.value=this.value.replace(/\D/g,'');upd()"></div>
+</div>
+
+<div class="grid-2">
+<div class="form-group"><label>3(e). Mobile (10 Digits)</label><input type="text" id="in_mob" maxlength="10" placeholder="10 Digits" oninput="this.value=this.value.replace(/\D/g,'');upd()"></div>
+<div class="form-group"><label>3(d). Email (Optional)</label><input type="text" id="in_email" placeholder="Optional" oninput="upd()"></div>
+</div>
+
+<div class="grid-2">
+<div class="form-group"><label>5(a). Care of (C/o)</label><input type="text" class="up" id="in_co" placeholder="Father/Husband Name" oninput="upd()"></div>
+<div class="form-group"><label>House / Street / Landmark</label><input type="text" class="up" id="in_house" placeholder="Optional" oninput="upd()"></div>
+</div>
+
+<div class="grid-2">
+<div class="form-group"><label>Village / Town / City</label><input type="text" class="up" id="in_vill" placeholder="e.g. GOKAN" oninput="upd()"></div>
+<div class="form-group"><label>Post Office</label><input type="text" class="up" id="in_post" placeholder="e.g. GOKAN" oninput="upd()"></div>
+</div>
+
+<div class="grid-2">
+<div class="form-group"><label>PIN Code (6 Digits)</label><input type="text" id="in_pin" maxlength="6" placeholder="262804" oninput="this.value=this.value.replace(/\D/g,'');upd()"></div>
+<div class="form-group"><label>Sub-district</label><input type="text" class="up" id="in_subdist" value="MOHAMMADI" oninput="upd()"></div>
+</div>
+
+<div class="grid-2">
+<div class="form-group"><label>District</label><input type="text" class="up" id="in_dist" value="KHERI" oninput="upd()"></div>
+<div class="form-group"><label>State</label><input type="text" class="up" id="in_state" value="UTTAR PRADESH" oninput="upd()"></div>
+</div>
+
+<div class="grid-2">
+<div class="form-group"><label>POI / POA Document</label><input type="text" class="up" id="in_docs" placeholder="e.g. PAN CARD" oninput="upd()"></div>
+<div class="form-group"><label>7(a). Aadhaar Number (12 Digits)</label><input type="text" id="in_uid" maxlength="12" placeholder="12 Digits" oninput="this.value=this.value.replace(/\D/g,'');upd()"></div>
+</div>
+
+<div class="form-group">
+<label>7(b). Information to be Updated</label>
+<div class="chk-grid">
+<label><input type="checkbox" id="c_mob" checked onchange="upd()"> Mobile</label>
+<label><input type="checkbox" id="c_addr" onchange="upd()"> Address</label>
+<label><input type="checkbox" id="c_name" onchange="upd()"> Name</label>
+<label><input type="checkbox" id="c_dob" onchange="upd()"> Date of Birth</label>
+<label><input type="checkbox" id="c_gen" onchange="upd()"> Gender</label>
+<label><input type="checkbox" id="c_email" onchange="upd()"> Email</label>
+<label><input type="checkbox" id="c_bio" onchange="upd()"> Biometric</label>
+<label><input type="checkbox" id="c_poi" onchange="upd()"> Update POI/POA</label>
+</div>
+</div>
+
+<div class="grid-2">
+<div class="form-group"><label>Name of Verifier</label><input type="text" class="up" id="in_ver" value="AMIT KUMAR" oninput="upd()"></div>
+<div class="form-group"><label>Date (Auto Today)</label><input type="text" id="in_date" oninput="upd()"></div>
+</div>
+
+<div class="grid-2">
+<div class="form-group"><label>Verifier Sign (Opt.)</label><input type="file" id="in_vsig" accept="image/*" onchange="loadImg(this,'ov_vsig')"></div>
+<div class="form-group"><label>Applicant Sign/Thumb</label><input type="file" id="in_asig" accept="image/*" onchange="loadImg(this,'ov_asig')"></div>
+</div>
+
+<div class="btn-group">
+<button type="button" class="main-btn btn-clear" onclick="clearAll()">🧹 Next Customer</button>
+<button type="button" class="main-btn btn-print" onclick="printAndSave()">🖨️ Print & Save</button>
+</div>
+
+<!-- PRINT HISTORY SECTION -->
+<div class="history-box">
+<div class="history-header">
+<h3>📋 Printed Forms Record</h3>
+<span class="badge" id="total_count">Total: 0</span>
+</div>
+<div class="hist-actions">
+<button type="button" class="btn-csv" onclick="exportCSV()">📥 Download Excel (CSV)</button>
+<button type="button" class="btn-del-hist" onclick="clearHistory()">🗑️ Clear List</button>
+</div>
+<div class="hist-table-wrap">
+<table class="hist-table">
+<thead>
+<tr>
+<th>#</th>
+<th>Date</th>
+<th>Name</th>
+<th>Mobile</th>
+<th>Work</th>
+</tr>
+</thead>
+<tbody id="hist_body"></tbody>
+</table>
+</div>
+</div>
+</div>
+
+<div class="preview-panel">
+<div class="a4-canvas" id="canvas_box">
+<img class="bg-img" id="bg_image" src="aadhaar-bg.jpg" onerror="this.style.display='none'" alt="">
+<div class="overlay-layer" id="ov_layer">
+<div class="drag-item tick" id="t_enrol" style="top:31.5mm;left:50.2mm"></div>
+<div class="drag-item tick" id="t_update" style="top:31.5mm;left:88.2mm">✔</div>
+<div class="drag-item tick" id="t_res" style="top:36.8mm;left:50.2mm">✔</div>
+
+<div class="drag-item fld" id="o_name" style="top:45.2mm;left:45mm"></div>
+<div class="drag-item tick" id="t_gf" style="top:52.2mm;left:45.0mm"></div>
+<div class="drag-item tick" id="t_gm" style="top:56.8mm;left:28.3mm">✔</div>
+<div class="drag-item tick" id="t_gt" style="top:61.5mm;left:28.3mm"></div>
+
+<div class="drag-item box-row" id="b_dob" style="top:52.2mm;left:129mm"></div>
+<div class="drag-item tick" id="t_dobtype" style="top:56.8mm;left:95mm">✔</div>
+<div class="drag-item fld" id="o_email" style="top:64.5mm;left:43mm;text-transform:lowercase"></div>
+<div class="drag-item box-row" id="b_mob" style="top:64.5mm;left:156mm"></div>
+
+<div class="drag-item tick" id="t_basis" style="top:70.2mm;left:69.2mm">✔</div>
+<div class="drag-item fld" id="o_co" style="top:81.8mm;left:76mm"></div>
+<div class="drag-item fld" id="o_house" style="top:87.2mm;left:68mm"></div>
+<div class="drag-item fld" id="o_vill" style="top:97.2mm;left:58mm"></div>
+<div class="drag-item fld" id="o_post" style="top:97.2mm;left:122mm"></div>
+<div class="drag-item box-row" id="b_pin" style="top:97.2mm;left:172.5mm"></div>
+<div class="drag-item fld" id="o_subdist" style="top:102.2mm;left:47mm">MOHAMMADI</div>
+<div class="drag-item fld" id="o_dist" style="top:102.2mm;left:98mm">KHERI</div>
+<div class="drag-item fld" id="o_state" style="top:102.2mm;left:148mm">UTTAR PRADESH</div>
+<div class="drag-item fld" id="o_docs1" style="top:108.0mm;left:118mm"></div>
+<div class="drag-item fld" id="o_docs2" style="top:113.5mm;left:118mm"></div>
+
+<div class="drag-item box-row" id="b_uid" style="top:173.4mm;left:81.5mm"></div>
+<div class="drag-item tick" id="t_bio" style="top:178.2mm;left:75mm"></div>
+<div class="drag-item tick" id="t_name" style="top:178.2mm;left:134mm"></div>
+<div class="drag-item tick" id="t_dob" style="top:178.2mm;left:154mm"></div>
+<div class="drag-item tick" id="t_gen" style="top:183.2mm;left:32mm"></div>
+<div class="drag-item tick" id="t_addr" style="top:183.2mm;left:51mm"></div>
+<div class="drag-item tick" id="t_mob" style="top:183.2mm;left:71mm">✔</div>
+<div class="drag-item tick" id="t_email" style="top:183.2mm;left:91mm"></div>
+<div class="drag-item tick" id="t_poi" style="top:183.2mm;left:112mm"></div>
+
+<!-- Footer Signatures, Verifier & Date (Fixed Visible Positions) -->
+<img class="drag-item sig-ov" id="ov_vsig" style="top:251mm;left:45mm" src="" alt="">
+<img class="drag-item sig-ov" id="ov_asig" style="top:251mm;left:155mm" src="" alt="">
+<div class="drag-item fld" id="o_ver" style="top:263.5mm;left:45mm">AMIT KUMAR</div>
+<div class="drag-item fld" id="o_date" style="top:263.5mm;left:155mm">15-12-2026</div>
+</div>
+</div>
+</div>
+
+<script>
+// YAHAN APNA GOOGLE APPS SCRIPT WEB APP URL PASTE KAREIN
+const SCRIPT_URL = "https://script.google.com/macros/s/AKfycbz9esx7exyGFSUErWMEp2j4mwbifpWGBnfulUIUe05kV_z1NU9r_mEl565xGvbnpS4A_Q/exec";
+
+var activeEl = null, selectedEl = null, startMouseX = 0, startMouseY = 0, startElLeft = 0, startElTop = 0;
+var onlineCustomers = [];
+
+function getTodayStr(){
+  var d = new Date();
+  var dd = String(d.getDate()).padStart(2,'0');
+  var mm = String(d.getMonth()+1).padStart(2,'0');
+  var yyyy = d.getFullYear();
+  return dd + '-' + mm + '-' + yyyy;
+}
+
+function setTodayDate(){
+  var t = getTodayStr();
+  document.getElementById('in_date').value = t;
+  document.getElementById('o_date').textContent = t;
+}
+
+// Drag Logic
+document.querySelectorAll('.drag-item').forEach(function(el){
+  el.addEventListener('mousedown', function(e){
+    e.preventDefault();
+    activeEl = el;
+    if(selectedEl) selectedEl.classList.remove('selected');
+    selectedEl = el;
+    selectedEl.classList.add('selected');
+    startMouseX = e.clientX;
+    startMouseY = e.clientY;
+    startElLeft = el.offsetLeft;
+    startElTop = el.offsetTop;
+  });
+});
+
+document.addEventListener('mousemove', function(e){
+  if(!activeEl) return;
+  activeEl.style.left = (startElLeft + (e.clientX - startMouseX)) + 'px';
+  activeEl.style.top = (startElTop + (e.clientY - startMouseY)) + 'px';
+});
+
+document.addEventListener('mouseup', function(){
+  activeEl = null;
+});
+
+// Arrow Keys Fine-Tuning
+document.addEventListener('keydown', function(e){
+  if(!selectedEl) return;
+  if(document.activeElement.tagName === 'INPUT' || document.activeElement.tagName === 'SELECT') return;
+  if(['ArrowUp','ArrowDown','ArrowLeft','ArrowRight'].indexOf(e.key) > -1){
+    e.preventDefault();
+    var step = e.shiftKey ? 5 : 1;
+    if(e.key === 'ArrowUp') selectedEl.style.top = (selectedEl.offsetTop - step) + 'px';
+    if(e.key === 'ArrowDown') selectedEl.style.top = (selectedEl.offsetTop + step) + 'px';
+    if(e.key === 'ArrowLeft') selectedEl.style.left = (selectedEl.offsetLeft - step) + 'px';
+    if(e.key === 'ArrowRight') selectedEl.style.left = (selectedEl.offsetLeft + step) + 'px';
+  }
+});
+
+function fillSampleData(){
+  document.getElementById('in_name').value = 'AMIT KUMAR';
+  document.getElementById('in_dob').value = '15081995';
+  document.getElementById('in_mob').value = '9876543210';
+  document.getElementById('in_email').value = 'amit@gmail.com';
+  document.getElementById('in_co').value = 'RAM KUMAR';
+  document.getElementById('in_house').value = 'WARD NO 05';
+  document.getElementById('in_vill').value = 'MOHAMMADI';
+  document.getElementById('in_post').value = 'MOHAMMADI';
+  document.getElementById('in_pin').value = '262804';
+  document.getElementById('in_docs').value = 'PAN CARD';
+  document.getElementById('in_uid').value = '000000000000';
+  setTodayDate();
+  upd();
+}
+
+function savePos(){
+  var data = {uidw: document.getElementById('in_uidw').value};
+  document.querySelectorAll('.drag-item').forEach(function(el){
+    data[el.id] = {top: el.style.top, left: el.style.left};
+  });
+  localStorage.setItem('uidai_form1_pos_v7', JSON.stringify(data));
+  alert('✅ Sabhi box positions save ho gayi hain!');
+}
+
+function loadSavedPos(){
+  var raw = localStorage.getItem('uidai_form1_pos_v7');
+  if(!raw) return;
+  var data = JSON.parse(raw);
+  if(data.uidw) document.getElementById('in_uidw').value = data.uidw;
+  for(var k in data){
+    var el = document.getElementById(k);
+    if(el && data[k].top){
+      el.style.top = data[k].top;
+      el.style.left = data[k].left;
+    }
+  }
+}
+
+function resetPos(){
+  if(confirm('Kya aap saari positions reset karna chahte hain?')){
+    localStorage.removeItem('uidai_form1_pos_v7');
+    location.reload();
+  }
+}
+
+function toggleBgPrint(){
+  var c = document.getElementById('chk_print_bg').checked;
+  var box = document.getElementById('canvas_box');
+  if(c) box.classList.remove('no-print-bg'); else box.classList.add('no-print-bg');
+}
+
+function loadBg(inp){
+  var img = document.getElementById('bg_image');
+  if(inp.files && inp.files[0]){
+    var r = new FileReader();
+    r.onload = function(e){
+      img.src = e.target.result;
+      img.style.display = 'block';
+      try { localStorage.setItem('uidai_form1_bg', e.target.result); } catch(err){}
+    };
+    r.readAsDataURL(inp.files[0]);
+  }
+}
+
+function loadSavedBg(){
+  var savedBg = localStorage.getItem('uidai_form1_bg');
+  if(savedBg){
+    var img = document.getElementById('bg_image');
+    img.src = savedBg;
+    img.style.display = 'block';
+  }
+}
+
+function setBoxes(id, val, len, w, g4){
+  var el = document.getElementById(id), h = '';
+  for(var i=0; i<len; i++){
+    var ml = (g4 && i>0 && i%4===0) ? '3.0mm' : '0';
+    h += '<span style="width:'+w+'mm;margin-left:'+ml+'">'+(val[i]||'')+'</span>';
+  }
+  el.innerHTML = h;
+}
+
+function upd(){
+  var p = document.getElementById('in_purpose').value;
+  document.getElementById('t_enrol').textContent = (p==='enrol') ? '✔' : '';
+  document.getElementById('t_update').textContent = (p==='update') ? '✔' : '';
+
+  var g = document.getElementById('in_gender').value;
+  document.getElementById('t_gf').textContent = (g==='F') ? '✔' : '';
+  document.getElementById('t_gm').textContent = (g==='M') ? '✔' : '';
+  document.getElementById('t_gt').textContent = (g==='T') ? '✔' : '';
+
+  var flds = ['name','email','co','house','vill','post','subdist','dist','state','ver','date'];
+  for(var i=0; i<flds.length; i++){
+    var val = document.getElementById('in_'+flds[i]).value;
+    document.getElementById('o_'+flds[i]).textContent = (flds[i]==='email') ? val.toLowerCase() : val.toUpperCase();
+  }
+  var d = document.getElementById('in_docs').value.toUpperCase();
+  document.getElementById('o_docs1').textContent = d;
+  document.getElementById('o_docs2').textContent = d;
+
+  var uidw = document.getElementById('in_uidw').value;
+  document.getElementById('lbl_uidw').textContent = uidw;
+
+  setBoxes('b_dob', document.getElementById('in_dob').value.replace(/\D/g,''), 8, 3.6, false);
+  setBoxes('b_mob', document.getElementById('in_mob').value.replace(/\D/g,''), 10, 3.6, false);
+  setBoxes('b_pin', document.getElementById('in_pin').value.replace(/\D/g,''), 6, 3.5, false);
+  setBoxes('b_uid', document.getElementById('in_uid').value.replace(/\D/g,''), 12, uidw, true);
+
+  var chks = ['bio','name','dob','gen','addr','mob','email','poi'];
+  for(var j=0; j<chks.length; j++) document.getElementById('t_'+chks[j]).textContent = document.getElementById('c_'+chks[j]).checked ? '✔' : '';
+}
+
+function loadImg(inp, id){
+  var m = document.getElementById(id);
+  if(inp.files && inp.files[0]){
+    var r = new FileReader();
+    r.onload = function(e){ m.src = e.target.result; m.style.display = 'block'; };
+    r.readAsDataURL(inp.files[0]);
+  }
+}
+
+function clearAll(){
+  var x = ['name','dob','mob','email','co','house','vill','post','pin','docs','uid'];
+  for(var i=0; i<x.length; i++) document.getElementById('in_'+x[i]).value = '';
+  document.getElementById('in_asig').value = '';
+  document.getElementById('ov_asig').style.display = 'none';
+  document.getElementById('in_purpose').value = 'update';
+  document.getElementById('online_queue').value = '';
+  setTodayDate();
+  upd();
+}
+
+function fetchOnlineQueue() {
+  if(!SCRIPT_URL || SCRIPT_URL === "APNA_WEB_APP_URL_YAHAN_PASTE_KAREIN"){
+    alert("https://script.google.com/macros/s/AKfycbwW_r3ZTsHe7cCGtf8GAMBmvx96mLA-3XeOjuLIId2RN6HrZC3hhnP8_sT4QHCna54kKA/exec");
+    return;
+  }
+  document.getElementById('q_status').innerText = "Loading...";
+  fetch(SCRIPT_URL)
+    .then(res => res.json())
+    .then(data => {
+      onlineCustomers = data;
+      var sel = document.getElementById('online_queue');
+      sel.innerHTML = '<option value="">-- Customer Chunein (' + data.length + ' Available) --</option>';
+      data.forEach((c, idx) => {
+        sel.innerHTML += '<option value="' + idx + '">' + c.name + ' (' + c.mob + ') - ' + c.work + '</option>';
+      });
+      document.getElementById('q_status').innerText = "✅ Updated!";
+    })
+    .catch(err => {
+      document.getElementById('q_status').innerText = "❌ Error loading";
+    });
+}
+
+function fillFromOnline() {
+  var idx = document.getElementById('online_queue').value;
+  if (idx === "") return;
+  var c = onlineCustomers[idx];
+
+  document.getElementById('in_name').value = c.name || '';
+  document.getElementById('in_co').value = c.co || '';
+  document.getElementById('in_dob').value = String(c.dob || '').replace(/\D/g, '');
+  document.getElementById('in_gender').value = c.gender || 'M';
+  document.getElementById('in_mob').value = String(c.mob || '').replace(/\D/g, '');
+  document.getElementById('in_uid').value = String(c.uid || '').replace(/\D/g, '');
+  document.getElementById('in_vill').value = c.vill || '';
+  document.getElementById('in_post').value = c.post || '';
+  document.getElementById('in_pin').value = String(c.pin || '').replace(/\D/g, '');
+  document.getElementById('in_subdist').value = c.subdist || 'MOHAMMADI';
+  document.getElementById('in_dist').value = c.dist || 'KHERI';
+  document.getElementById('in_state').value = c.state || 'UTTAR PRADESH';
+
+  document.getElementById('c_mob').checked = (c.work === 'Mobile');
+  document.getElementById('c_addr').checked = (c.work === 'Address');
+  document.getElementById('c_name').checked = (c.work === 'Name');
+  document.getElementById('c_dob').checked = (c.work === 'DOB');
+  document.getElementById('c_bio').checked = (c.work === 'Biometric');
+
+  upd();
+}
+
+function getSelectedWork(){
+  var map = {c_mob:'Mobile', c_addr:'Address', c_name:'Name', c_dob:'DOB', c_gen:'Gender', c_email:'Email', c_bio:'Biometric', c_poi:'POI/POA'};
+  var arr = [];
+  for(var k in map){
+    if(document.getElementById(k).checked) arr.push(map[k]);
+  }
+  return arr.join(', ') || 'General';
+}
+
+function printAndSave(){
+  var name = document.getElementById('in_name').value.trim().toUpperCase();
+  var mob = document.getElementById('in_mob').value.trim();
+  var uid = document.getElementById('in_uid').value.trim();
+  var co = document.getElementById('in_co').value.trim().toUpperCase();
+  var dob = document.getElementById('in_dob').value.trim();
+  var gender = document.getElementById('in_gender').value;
+  var vill = document.getElementById('in_vill').value.trim().toUpperCase();
+  var post = document.getElementById('in_post').value.trim().toUpperCase();
+  var pin = document.getElementById('in_pin').value.trim();
+  var subdist = document.getElementById('in_subdist').value.trim().toUpperCase();
+  var dist = document.getElementById('in_dist').value.trim().toUpperCase();
+  var state = document.getElementById('in_state').value.trim().toUpperCase();
+  var date = document.getElementById('in_date').value.trim();
+  var work = getSelectedWork();
+
+  var now = new Date();
+  var timeStr = now.toLocaleTimeString([], {hour: '2-digit', minute:'2-digit'});
+  var fullDateTime = date + ' ' + timeStr;
+
+  if(name !== '' || mob !== '' || uid !== ''){
+    var list = JSON.parse(localStorage.getItem('aadhaar_print_log') || '[]');
+    list.unshift({
+      date: fullDateTime,
+      name: name || 'N/A',
+      co: co || '-',
+      mob: mob || '-',
+      uid: uid || '-',
+      work: work
+    });
+    localStorage.setItem('aadhaar_print_log', JSON.stringify(list));
+    renderHistory();
+
+    if (SCRIPT_URL && SCRIPT_URL !== "https://script.google.com/macros/s/AKfycbz9esx7exyGFSUErWMEp2j4mwbifpWGBnfulUIUe05kV_z1NU9r_mEl565xGvbnpS4A_Q/exec" && document.getElementById('online_queue').value === "") {
+      fetch(SCRIPT_URL, {
+        method: 'POST',
+        mode: 'no-cors',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          name: name, co: co, dob: dob, gender: gender,
+          mob: mob, uid: uid, vill: vill, post: post,
+          pin: pin, subdist: subdist, dist: dist, state: state, work: work
+        })
+      }).catch(err => console.log(err));
+    }
+  }
+  window.print();
+}
+
+function renderHistory(){
+  var list = JSON.parse(localStorage.getItem('aadhaar_print_log') || '[]');
+  document.getElementById('total_count').innerText = 'Total: ' + list.length;
+  var tbody = document.getElementById('hist_body');
+  if(list.length === 0){
+    tbody.innerHTML = '<tr><td colspan="5" style="text-align:center;color:#777">Abhi koi record nahi hai</td></tr>';
+    return;
+  }
+  var html = '';
+  for(var i=0; i<list.length; i++){
+    var r = list[i];
+    html += '<tr>' +
+      '<td>' + (list.length - i) + '</td>' +
+      '<td>' + r.date.split(' ')[0] + '</td>' +
+      '<td><b>' + r.name + '</b></td>' +
+      '<td>' + r.mob + '</td>' +
+      '<td>' + r.work + '</td>' +
+    '</tr>';
+  }
+  tbody.innerHTML = html;
+}
+
+function exportCSV(){
+  var list = JSON.parse(localStorage.getItem('aadhaar_print_log') || '[]');
+  if(list.length === 0){ alert('Download karne ke liye koi record nahi hai.'); return; }
+  var csv = 'Sr No,Date & Time,Applicant Name,Care Of,Mobile Number,Aadhaar Number,Update Type\n';
+  for(var i=0; i<list.length; i++){
+    var r = list[i];
+    csv += (list.length - i) + ',"' + r.date + '","' + r.name + '","' + r.co + '","' + r.mob + '","' + r.uid + '","' + r.work + '"\n';
+  }
+  var blob = new Blob([csv], {type: 'text/csv;charset=utf-8;'});
+  var link = document.createElement('a');
+  link.href = URL.createObjectURL(blob);
+  link.download = 'Aadhaar_Print_Report_' + document.getElementById('in_date').value + '.csv';
+  link.click();
+}
+
+function clearHistory(){
+  if(confirm('Kya aap saari print history delete karna chahte hain?')){
+    localStorage.removeItem('aadhaar_print_log');
+    renderHistory();
+  }
+}
+
+// Run immediately on load
+setTodayDate();
+loadSavedBg();
+loadSavedPos();
+renderHistory();
+upd();
+</script>
+</body>
+</html>

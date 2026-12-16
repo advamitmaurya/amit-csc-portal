@@ -1,0 +1,245 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>PAN Card Affidavit - Full Font Multi-Page PDF</title>
+<style>
+*{box-sizing:border-box;font-family:'Times New Roman',Times,serif}
+body{margin:0;padding:15px;background:#f0f2f5;display:flex;gap:20px;flex-wrap:wrap}
+.form-panel{flex:1;min-width:340px;max-width:450px;background:#fff;padding:16px;border-radius:8px;box-shadow:0 4px 12px rgba(0,0,0,0.1);height:fit-content;font-family:'Segoe UI',sans-serif}
+.form-panel h2{margin-top:0;color:#1a73e8;font-size:18px;border-bottom:2px solid #e8f0fe;padding-bottom:8px}
+.hint{background:#e8f0fe;color:#1967d2;padding:6px 10px;border-radius:5px;font-size:12px;margin-bottom:10px}
+.grid-2{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.form-group{margin-bottom:8px}
+label{display:block;font-size:12px;font-weight:600;color:#333;margin-bottom:2px}
+input[type="text"],select{width:100%;padding:6px 8px;border:1px solid #ccc;border-radius:5px;font-size:13px;font-family:'Segoe UI',sans-serif}
+select.highlight{border:1.5px solid #1a73e8;background:#f4f8ff;font-weight:600;color:#0d47a1}
+input[type="file"]{width:100%;padding:4px;border:1px dashed #1a73e8;border-radius:5px;font-size:11.5px;background:#f8fbff}
+.slider-box{background:#fff8e1;border:1px solid #ffe082;padding:6px 10px;border-radius:5px;margin-bottom:9px}
+.btn-group{display:flex;gap:10px;margin-top:10px}
+button{flex:1;padding:10px;border:none;border-radius:5px;font-size:14px;font-weight:bold;cursor:pointer;font-family:'Segoe UI',sans-serif}
+.btn-print{background:#1a73e8;color:#fff}
+.btn-clear{background:#e0e0e0;color:#333}
+.preview-panel{flex:2;min-width:620px;display:flex;flex-direction:column;align-items:center;gap:18px}
+.a4-page{width:210mm;min-height:297mm;background:#fff;padding:15mm 20mm 18mm 20mm;box-shadow:0 4px 12px rgba(0,0,0,0.15);border:1px solid #ddd;color:#000;font-size:14.5px;line-height:1.65;position:relative}
+.page-1{padding-top:0}
+.estamp-header-zone{height:157mm;border-bottom:1.5px dashed #1976d2;background:linear-gradient(to bottom,#f4f9ff,#e3f2fd);margin:0 -20mm 12px -20mm;padding:12px 20mm;display:flex;flex-direction:column;justify-content:flex-end;align-items:center;color:#0d47a1;font-family:'Segoe UI',sans-serif;font-size:12px;text-align:center}
+.court-head{text-align:center;font-weight:bold;font-size:15.5px;margin-bottom:8px;text-transform:uppercase;line-height:1.4}
+.aff-title{text-align:center;font-weight:bold;font-size:17px;text-decoration:underline;margin:8px 0 14px}
+.intro-p{text-align:justify;margin-bottom:12px}
+ol.clauses{margin:0;padding-left:22px;text-align:justify}
+ol.clauses li{margin-bottom:10px}
+.b{font-weight:bold}
+.sig-row{display:flex;justify-content:space-between;align-items:flex-end;margin-top:32px}
+.deponent-box{text-align:center;min-width:170px}
+.sig-img{height:38px;max-width:150px;object-fit:contain;display:none;margin:0 auto 3px}
+.verif-title{text-align:center;font-weight:bold;text-decoration:underline;margin:10px 0 16px;font-size:16.5px}
+.bottom-grid{display:flex;justify-content:space-between;align-items:flex-start;margin-top:35px;font-size:14px;line-height:1.8}
+.notary-box{border:1.5px solid #000;padding:12px 18px;text-align:center;font-weight:bold;font-size:12.5px;min-width:150px}
+.page-tag{position:absolute;bottom:8mm;right:15mm;font-size:11px;color:#666;font-family:'Segoe UI',sans-serif}
+@media print{
+@page{size:A4 portrait;margin:0}
+body{background:none;padding:0;display:block}
+.form-panel,.page-tag{display:none!important}
+.preview-panel{display:block;width:100%;min-width:unset}
+.a4-page{box-shadow:none;border:none;width:210mm;height:297mm;page-break-after:always;break-after:page;margin:0}
+.a4-page:last-child{page-break-after:auto;break-after:auto}
+.estamp-header-zone{border:none!important;background:none!important;color:transparent!important}
+}
+</style>
+</head>
+<body>
+<div class="form-panel">
+<h2>⚖️ PAN Affidavit (3-Page Full Font PDF)</h2>
+<div class="hint">💡 Font size bilkul chhota nahi hoga (14.5px Full Size). <b>Print / Save PDF</b> dabane par 3 pages ka clean PDF banega.</div>
+
+<div class="slider-box">
+<label>📏 Page-1 e-Stamp Top Space: <span id="lbl_margin">157</span> mm</label>
+<input type="range" id="in_margin" min="145" max="170" value="157" oninput="adjMargin(this.value)" style="width:100%">
+</div>
+
+<div class="form-group">
+<label>1. Purpose of Affidavit (शपथ पत्र का उद्देश्य)</label>
+<select id="in_purpose" class="highlight" onchange="updatePreview()">
+<option value="new_dob">1. New PAN Card (Proof of Date of Birth)</option>
+<option value="name_corr">2. Name Correction in Existing PAN Card</option>
+<option value="dob_corr">3. Date of Birth / Father Name Correction</option>
+</select>
+</div>
+
+<div class="grid-2">
+<div class="form-group"><label>2. Court / Notary Place (At)</label><input type="text" id="in_court" value="MOHAMMADI, DIST. KHERI" oninput="updatePreview()"></div>
+<div class="form-group"><label>3. Applicant Full Name</label><input type="text" id="in_name" placeholder="e.g. AMIT KUMAR" oninput="updatePreview()"></div>
+</div>
+
+<div class="grid-2">
+<div class="form-group"><label>4. Relation</label><select id="in_rel" onchange="updatePreview()"><option value="Son of">Son of (S/o)</option><option value="Daughter of">Daughter of (D/o)</option><option value="Wife of">Wife of (W/o)</option></select></div>
+<div class="form-group"><label>5. Father / Husband Name</label><input type="text" id="in_father" placeholder="e.g. DHARAMPAL" oninput="updatePreview()"></div>
+</div>
+
+<div class="grid-2">
+<div class="form-group"><label>6. Age (in Years)</label><input type="text" id="in_age" placeholder="e.g. 28" oninput="updatePreview()"></div>
+<div class="form-group"><label>7. Occupation</label><input type="text" id="in_occ" value="Business / Agriculture" oninput="updatePreview()"></div>
+</div>
+
+<div class="grid-2">
+<div class="form-group"><label>8. Religion</label><input type="text" id="in_relig" value="Hindu" oninput="updatePreview()"></div>
+<div class="form-group"><label>9. Date of Birth (DD/MM/YYYY)</label><input type="text" id="in_dob" placeholder="01/01/1995" oninput="updatePreview()"></div>
+</div>
+
+<div class="form-group"><label>10. Date of Birth (In Words)</label><input type="text" id="in_dob_words" placeholder="First January Nineteen Ninety Five" oninput="updatePreview()"></div>
+
+<div class="form-group"><label>11. Complete Present Address</label><input type="text" id="in_addr" placeholder="Village/Mohalla, Post, Tehsil Mohammadi, Dist. Kheri (U.P.)" oninput="updatePreview()"></div>
+
+<div class="grid-2" id="corr_fields" style="display:none">
+<div class="form-group"><label>12. Existing PAN Number</label><input type="text" id="in_pan" placeholder="ABCDE1234F" oninput="updatePreview()"></div>
+<div class="form-group"><label>13. Incorrect Detail (Old)</label><input type="text" id="in_old_val" placeholder="Old Name / Old DOB" oninput="updatePreview()"></div>
+</div>
+
+<div class="grid-2">
+<div class="form-group"><label>14. Date</label><input type="text" id="in_date" value="09/12/2026" oninput="updatePreview()"></div>
+<div class="form-group"><label>15. Deponent Signature (Optional)</label><input type="file" id="in_sig" accept="image/*" onchange="loadSig(this)"></div>
+</div>
+
+<div class="btn-group">
+<button type="button" class="btn-clear" onclick="clearForm()">Reset</button>
+<button type="button" class="btn-print" onclick="window.print()">🖨️ Print / Save PDF</button>
+</div>
+</div>
+
+<div class="preview-panel">
+
+<!-- PAGE 1 -->
+<div class="a4-page page-1">
+<div class="estamp-header-zone" id="estamp_zone">
+<div><b>[ UP Government e-Stamp Certificate Area + QR Code ]</b></div>
+<div style="margin-top:4px;border-top:1px solid #90caf9;padding-top:2px;width:80%">▲ Please write or type below this line (157mm) ▲</div>
+</div>
+
+<div class="court-head">IN THE COURT OF THE EXECUTIVE MAGISTRATE / FIRST CLASS JUDICIAL MAGISTRATE<br>AT <span id="out_court">MOHAMMADI, DIST. KHERI</span></div>
+<div class="aff-title">AFFIDAVIT</div>
+
+<div class="intro-p">
+I, <span class="b" id="out_name">____________________</span>, <span id="out_rel">Son of</span> <span class="b" id="out_father">____________________</span>, aged about <span class="b" id="out_age">____</span> years, by occupation <span class="b" id="out_occ">Business / Agriculture</span>, by religion <span class="b" id="out_relig">Hindu</span>, presently residing at <span class="b" id="out_addr">________________________________________</span>, do hereby solemnly affirm, declare and state on oath as under:
+</div>
+
+<ol class="clauses" start="1">
+<li>That I am a citizen of India by birth and a permanent resident of the aforementioned address. I am of sound mind and fully capable of understanding and swearing the contents of this affidavit.</li>
+<li>That my true and correct Date of Birth is <span class="b" id="out_dob">__/__/____</span> (in words: <span class="b" id="out_dob_words">____________________________</span>).</li>
+<li id="clause_dynamic">That I am applying for a New Permanent Account Number (PAN) Card. However, I do not possess a formal Birth Certificate issued by the Municipal Corporation or any standard documentary proof of birth as prescribed by the Income Tax Rules.</li>
+<li>That I request the Competent Authority to kindly accept this sworn affidavit as conclusive proof of my Date of Birth and process my PAN Application accordingly.</li>
+</ol>
+<div class="page-tag">Page 1 of 3</div>
+</div>
+
+<!-- PAGE 2 -->
+<div class="a4-page">
+<ol class="clauses" start="5">
+<li>That the aforementioned facts are true to my knowledge and I do not possess any other overriding documentary evidence to prove the same. I understand that the PAN card is a crucial financial document.</li>
+<li>That I am submitting this application through the designated portal of Protean eGov Technologies Limited (formerly NSDL e-Gov) / UTIITSL for the issuance/correction of my Permanent Account Number.</li>
+<li>That I shall completely indemnify, defend, and hold harmless the Income Tax Department of India, Protean eGov Technologies Limited (formerly NSDL e-Gov), UTIITSL, and their respective agents, officers, and employees against any civil or criminal claims, damages, liabilities, or legal actions arising out of the processing of my application based on the declarations made in this affidavit.</li>
+<li>That no criminal case is pending against me in any court of law regarding identity fraud, impersonation, or forgery. Furthermore, I undertake to unconditionally produce any further evidence or documents if summoned by the Assessing Officer or any competent authority of the Income Tax Department in the future.</li>
+<li>That I further declare that my demographic details mentioned above correspond to the best of my knowledge with my existing Aadhaar Card or other valid KYC documents, save and except the specific correction requested herein.</li>
+<li>That I hereby provide my absolute and unequivocal consent under the relevant provisions of the Information Technology Act, 2000, and rules made thereunder, for the digital processing, transmission, and storage of my data by the Income Tax Department and its authorized service providers.</li>
+<li>That I fully comprehend that in the event any part of this declaration is found to be fabricated, my Permanent Account Number is liable to be deactivated/cancelled immediately, and I shall be subject to stringent financial penalties and prosecution under the Income Tax Act, 1961.</li>
+</ol>
+
+<div class="sig-row">
+<div><b>Date:</b> <span id="out_date">09/12/2026</span><br><b>Place:</b> <span id="out_place">Mohammadi</span></div>
+<div class="deponent-box"><img class="sig-img" id="out_sig1" src="" alt="Sign"><b>DEPONENT</b></div>
+</div>
+<div class="page-tag">Page 2 of 3</div>
+</div>
+
+<!-- PAGE 3 -->
+<div class="a4-page">
+<div class="verif-title">VERIFICATION</div>
+<div class="intro-p">
+Verified at <span class="b" id="out_vplace">Mohammadi</span> on this <span class="b" id="out_vdate">09/12/2026</span>, that the contents of paragraphs 1 to 11 of this affidavit are true and correct to the best of my personal knowledge, belief, and documentary evidence. No part of it is false and nothing material has been concealed therefrom.
+</div>
+<div class="intro-p">
+I am fully aware that swearing a false affidavit or providing fraudulent information is a severely punishable offense under Sections 199 and 200 of the Indian Penal Code (IPC) / Bharatiya Nyaya Sanhita (BNS), and I shall be personally liable for any strict penal action resulting from the same.
+</div>
+
+<div class="bottom-grid">
+<div>
+<b>WITNESSES:</b><br><br>
+<b>1.</b> Signature: _______________________<br>
+&nbsp;&nbsp;&nbsp;&nbsp;Name: __________________________<br>
+&nbsp;&nbsp;&nbsp;&nbsp;Address: ________________________<br><br>
+<b>2.</b> Signature: _______________________<br>
+&nbsp;&nbsp;&nbsp;&nbsp;Name: __________________________<br>
+&nbsp;&nbsp;&nbsp;&nbsp;Address: ________________________
+</div>
+<div style="text-align:center">
+<div class="notary-box">STAMP / NOTARY<br>SEAL</div>
+<div style="margin-top:45px">
+<img class="sig-img" id="out_sig2" src="" alt="Sign">
+<b>DEPONENT</b><br><br>
+<span style="font-size:13px">Sworn and Identified before me,</span><br><br>
+<b>EXECUTIVE MAGISTRATE / NOTARY</b>
+</div>
+</div>
+</div>
+<div class="page-tag">Page 3 of 3</div>
+</div>
+
+</div>
+
+<script>
+function adjMargin(v){
+document.getElementById('lbl_margin').textContent=v;
+document.getElementById('estamp_zone').style.height=v+'mm';
+}
+function updatePreview(){
+var p=document.getElementById('in_purpose').value;
+document.getElementById('corr_fields').style.display=(p==='new_dob')?'none':'grid';
+
+var ids=['court','name','rel','father','age','occ','relig','dob','dob_words','addr','date'];
+for(var i=0;i<ids.length;i++){
+var el=document.getElementById('in_'+ids[i]);
+var out=document.getElementById('out_'+ids[i]);
+if(el&&out) out.textContent=el.value.trim()||out.textContent;
+}
+if(!document.getElementById('in_name').value.trim()) document.getElementById('out_name').textContent='____________________';
+if(!document.getElementById('in_father').value.trim()) document.getElementById('out_father').textContent='____________________';
+if(!document.getElementById('in_age').value.trim()) document.getElementById('out_age').textContent='____';
+if(!document.getElementById('in_dob').value.trim()) document.getElementById('out_dob').textContent='__/__/____';
+if(!document.getElementById('in_dob_words').value.trim()) document.getElementById('out_dob_words').textContent='____________________________';
+if(!document.getElementById('in_addr').value.trim()) document.getElementById('out_addr').textContent='________________________________________';
+
+document.getElementById('out_vdate').textContent=document.getElementById('in_date').value;
+var pan=document.getElementById('in_pan').value.trim()||'__________';
+var oldV=document.getElementById('in_old_val').value.trim()||'______________';
+var newNm=document.getElementById('in_name').value.trim()||'______________';
+var newDb=document.getElementById('in_dob').value.trim()||'__/__/____';
+
+var cl=document.getElementById('clause_dynamic');
+if(p==='new_dob'){
+cl.innerHTML='That I am applying for a New Permanent Account Number (PAN) Card. However, I do not possess a formal Birth Certificate issued by the Municipal Corporation or any standard documentary proof of birth as prescribed by the Income Tax Rules.';
+}else if(p==='name_corr'){
+cl.innerHTML='That I hold existing PAN Card No. <span class="b">'+pan+'</span> wherein my name was inadvertently recorded as <span class="b">'+oldV+'</span> instead of my true and correct name <span class="b">'+newNm+'</span>, and I request the Competent Authority to update my correct name in PAN records.';
+}else{
+cl.innerHTML='That I hold existing PAN Card No. <span class="b">'+pan+'</span> wherein my Date of Birth / Father\'s Name was inadvertently recorded as <span class="b">'+oldV+'</span> instead of the correct details (<span class="b">'+newDb+'</span>), and I request the Competent Authority to rectify the same in PAN records.';
+}
+}
+function loadSig(inp){
+var m1=document.getElementById('out_sig1'),m2=document.getElementById('out_sig2');
+if(inp.files&&inp.files[0]){
+var r=new FileReader();
+r.onload=function(e){m1.src=e.target.result;m1.style.display='block';m2.src=e.target.result;m2.style.display='block'};
+r.readAsDataURL(inp.files[0]);
+}
+}
+function clearForm(){
+var x=['name','father','age','dob','dob_words','addr','pan','old_val'];
+for(var i=0;i<x.length;i++)document.getElementById('in_'+x[i]).value='';
+document.getElementById('in_sig').value='';
+document.getElementById('out_sig1').style.display='none';
+document.getElementById('out_sig2').style.display='none';
+updatePreview();
+}
+window.onload=updatePreview;
+</script>
+</body>
+</html>

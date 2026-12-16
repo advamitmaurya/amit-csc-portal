@@ -1,0 +1,183 @@
+<!DOCTYPE html>
+<html lang="hi">
+<head>
+<meta charset="UTF-8">
+<title>Universal UP e-Stamp Affidavit Generator</title>
+<style>
+*{box-sizing:border-box;font-family:'Times New Roman','Nirmala UI','Mangal',serif}
+body{margin:0;padding:15px;background:#f0f2f5;display:flex;gap:20px;flex-wrap:wrap}
+.form-panel{flex:1;min-width:340px;max-width:460px;background:#fff;padding:16px;border-radius:8px;box-shadow:0 4px 12px rgba(0,0,0,0.1);height:fit-content;font-family:'Segoe UI',sans-serif}
+.form-panel h2{margin-top:0;color:#1a73e8;font-size:18px;border-bottom:2px solid #e8f0fe;padding-bottom:8px}
+.hint{background:#e8f0fe;color:#1967d2;padding:6px 10px;border-radius:5px;font-size:12px;margin-bottom:10px}
+.grid-2{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.form-group{margin-bottom:8px}
+label{display:block;font-size:12px;font-weight:600;color:#333;margin-bottom:2px}
+input[type="text"],select,textarea{width:100%;padding:6px 8px;border:1px solid #ccc;border-radius:5px;font-size:13px;font-family:'Segoe UI','Nirmala UI',sans-serif}
+textarea{min-height:130px;resize:vertical;line-height:1.5}
+input[type="file"]{width:100%;padding:4px;border:1px dashed #1a73e8;border-radius:5px;font-size:11.5px;background:#f8fbff}
+.slider-box{background:#fff8e1;border:1px solid #ffe082;padding:6px 10px;border-radius:5px;margin-bottom:9px}
+.btn-group{display:flex;gap:10px;margin-top:10px}
+button{flex:1;padding:10px;border:none;border-radius:5px;font-size:14px;font-weight:bold;cursor:pointer;font-family:'Segoe UI',sans-serif}
+.btn-print{background:#1a73e8;color:#fff}
+.btn-clear{background:#e0e0e0;color:#333}
+.preview-panel{flex:2;min-width:620px;display:flex;flex-direction:column;align-items:center;gap:18px}
+.a4-page{width:210mm;min-height:297mm;background:#fff;padding:15mm 20mm 18mm 20mm;box-shadow:0 4px 12px rgba(0,0,0,0.15);border:1px solid #ddd;color:#000;font-size:14.5px;line-height:1.65;position:relative}
+.page-1{padding-top:0}
+.estamp-header-zone{height:157mm;border-bottom:1.5px dashed #1976d2;background:linear-gradient(to bottom,#f4f9ff,#e3f2fd);margin:0 -20mm 12px -20mm;padding:12px 20mm;display:flex;flex-direction:column;justify-content:flex-end;align-items:center;color:#0d47a1;font-family:'Segoe UI',sans-serif;font-size:12px;text-align:center}
+.court-head{text-align:center;font-weight:bold;font-size:15.5px;margin-bottom:8px;text-transform:uppercase;line-height:1.4}
+.aff-title{text-align:center;font-weight:bold;font-size:17px;text-decoration:underline;margin:8px 0 14px}
+.intro-p{text-align:justify;margin-bottom:12px}
+.matter-body{text-align:justify;white-space:pre-line;margin-bottom:15px}
+.b{font-weight:bold}
+.sig-row{display:flex;justify-content:space-between;align-items:flex-end;margin-top:30px}
+.deponent-box{text-align:center;min-width:170px}
+.sig-img{height:38px;max-width:150px;object-fit:contain;display:none;margin:0 auto 3px}
+.verif-title{text-align:center;font-weight:bold;text-decoration:underline;margin:10px 0 16px;font-size:16.5px}
+.bottom-grid{display:flex;justify-content:space-between;align-items:flex-start;margin-top:35px;font-size:14px;line-height:1.8}
+.notary-box{border:1.5px solid #000;padding:12px 18px;text-align:center;font-weight:bold;font-size:12.5px;min-width:150px}
+@media print{
+@page{size:A4 portrait;margin:0}
+body{background:none;padding:0;display:block}
+.form-panel{display:none!important}
+.preview-panel{display:block;width:100%;min-width:unset}
+.a4-page{box-shadow:none;border:none;width:210mm;min-height:297mm;margin:0}
+.page-break{page-break-before:always;break-before:page}
+.estamp-header-zone{border:none!important;background:none!important;color:transparent!important}
+}
+</style>
+</head>
+<body>
+<div class="form-panel">
+<h2>📜 Universal e-Stamp (कोई भी नया मैटर)</h2>
+<div class="hint">💡 इसमें आप हिंदी या इंग्लिश में <b>कोई भी नया स्टाम्प मैटर</b> लिख या पेस्ट कर सकते हैं। e-Stamp साइज अपने आप सेट रहेगा।</div>
+
+<div class="slider-box">
+<label>📏 e-Stamp Top Space: <span id="lbl_margin">157</span> mm</label>
+<input type="range" id="in_margin" min="145" max="170" value="157" oninput="adjMargin(this.value)" style="width:100%">
+</div>
+
+<div class="grid-2">
+<div class="form-group"><label>1. भाषा (Language)</label><select id="in_lang" onchange="switchLang()"><option value="hi">हिंदी (Hindi Affidavit)</option><option value="en">English Affidavit</option></select></div>
+<div class="form-group"><label>2. शीर्षक (Heading)</label><input type="text" id="in_title" value="शपथ पत्र (AFFIDAVIT)" oninput="updatePreview()"></div>
+</div>
+
+<div class="form-group"><label>3. न्यायालय / नोटरी स्थान</label><input type="text" id="in_court" value="समक्ष नोटरी पब्लिक / कार्यकारी मजिस्ट्रेट, मोहम्मदी-खीरी" oninput="updatePreview()"></div>
+
+<div class="grid-2">
+<div class="form-group"><label>4. शपथकर्ता का नाम</label><input type="text" id="in_name" placeholder="नाम लिखें" oninput="updatePreview()"></div>
+<div class="form-group"><label>5. पिता / पति का नाम</label><input type="text" id="in_father" placeholder="पिता/पति का नाम" oninput="updatePreview()"></div>
+</div>
+
+<div class="grid-2">
+<div class="form-group"><label>6. आयु व व्यवसाय</label><input type="text" id="in_age_occ" placeholder="उदा: 30 वर्ष, व्यवसाय- कृषि" oninput="updatePreview()"></div>
+<div class="form-group"><label>7. दिनांक व स्थान</label><input type="text" id="in_date" value="09/12/2026, मोहम्मदी" oninput="updatePreview()"></div>
+</div>
+
+<div class="form-group"><label>8. पूरा पता (Address)</label><input type="text" id="in_addr" placeholder="ग्राम/मोहल्ला, पोस्ट, तहसील मोहम्मदी, जिला खीरी" oninput="updatePreview()"></div>
+
+<div class="form-group">
+<label>9. स्टाम्प का मुख्य मैटर (यहाँ लिखें या Copy-Paste करें)</label>
+<textarea id="in_matter" oninput="updatePreview()">1. यह कि मैं उपरोक्त पते का स्थायी निवासी हूँ तथा भारत का नागरिक हूँ।
+2. यह कि मैं अपने पूर्ण होश-हवास व बिना किसी दबाव के यह शपथ पत्र बयान कर रहा/रही हूँ।
+3. यह कि ..................................................................................
+4. यह कि उपरोक्त सभी तथ्य मेरी निजी जानकारी व विश्वास में सत्य हैं।</textarea>
+</div>
+
+<div class="form-group"><label>10. हस्ताक्षर अपलोड (Optional)</label><input type="file" id="in_sig" accept="image/*" onchange="loadSig(this)"></div>
+
+<div class="btn-group">
+<button type="button" class="btn-clear" onclick="clearForm()">Reset</button>
+<button type="button" class="btn-print" onclick="window.print()">🖨️ Print / Save PDF</button>
+</div>
+</div>
+
+<div class="preview-panel">
+<div class="a4-page page-1">
+<div class="estamp-header-zone" id="estamp_zone">
+<div><b>[ UP Government e-Stamp Certificate Area + QR Code ]</b></div>
+<div style="margin-top:4px;border-top:1px solid #90caf9;padding-top:2px;width:80%">▲ Please write or type below this line (157mm) ▲</div>
+</div>
+
+<div class="court-head" id="out_court">समक्ष नोटरी पब्लिक / कार्यकारी मजिस्ट्रेट, मोहम्मदी-खीरी</div>
+<div class="aff-title" id="out_title">शपथ पत्र (AFFIDAVIT)</div>
+
+<div class="intro-p" id="out_intro">
+मैं <span class="b" id="out_name">____________________</span> पुत्र/पुत्री/पत्नी श्री <span class="b" id="out_father">____________________</span>, आयु व व्यवसाय <span class="b" id="out_age_occ">____________________</span>, निवासी <span class="b" id="out_addr">________________________________________</span>, सशपथ निम्नलिखित बयान करता/करती हूँ:
+</div>
+
+<div class="matter-body" id="out_matter"></div>
+
+<div class="sig-row">
+<div><b>दिनांक व स्थान:</b> <span id="out_date">09/12/2026, मोहम्मदी</span></div>
+<div class="deponent-box"><img class="sig-img" id="out_sig1" src="" alt="Sign"><b id="out_dep_lbl">शपथकर्ता / DEPONENT</b></div>
+</div>
+</div>
+
+<div class="a4-page page-break">
+<div class="verif-title" id="out_verif_head">सत्यापन (VERIFICATION)</div>
+<div class="intro-p" id="out_verif_body">
+मैं उपरोक्त शपथकर्ता आज दिनांक <span class="b" id="out_vdate">09/12/2026, मोहम्मदी</span> को सत्यापित करता/करती हूँ कि इस शपथ पत्र की समस्त धाराएं मेरे निजी ज्ञान व विश्वास में सत्य एवं सही हैं। इसमें कोई तथ्य छिपाया नहीं गया है। ईश्वर मेरी मदद करे।
+</div>
+
+<div class="bottom-grid">
+<div>
+<b>गवाह (WITNESSES):</b><br><br>
+<b>1.</b> हस्ताक्षर व नाम: _______________________<br>
+&nbsp;&nbsp;&nbsp;&nbsp;पता: _________________________________<br><br>
+<b>2.</b> हस्ताक्षर व नाम: _______________________<br>
+&nbsp;&nbsp;&nbsp;&nbsp;पता: _________________________________
+</div>
+<div style="text-align:center">
+<div class="notary-box">STAMP / NOTARY<br>SEAL</div>
+<div style="margin-top:45px">
+<img class="sig-img" id="out_sig2" src="" alt="Sign">
+<b>शपथकर्ता / DEPONENT</b><br><br>
+<span style="font-size:13px">पहचान व सत्यापनकर्ता (Notary / Magistrate)</span>
+</div>
+</div>
+</div>
+</div>
+</div>
+
+<script>
+function adjMargin(v){document.getElementById('lbl_margin').textContent=v;document.getElementById('estamp_zone').style.height=v+'mm'}
+function switchLang(){
+var l=document.getElementById('in_lang').value;
+if(l==='en'){
+document.getElementById('in_title').value='AFFIDAVIT';
+document.getElementById('in_court').value='BEFORE THE EXECUTIVE MAGISTRATE / NOTARY PUBLIC, MOHAMMADI-KHERI';
+document.getElementById('in_matter').value='1. That I am a citizen of India and permanent resident of the above address.\n2. That I am swearing this affidavit in full senses without any pressure.\n3. That ..................................................................................\n4. That the above facts are true to the best of my knowledge and belief.';
+}else{
+document.getElementById('in_title').value='शपथ पत्र (AFFIDAVIT)';
+document.getElementById('in_court').value='समक्ष नोटरी पब्लिक / कार्यकारी मजिस्ट्रेट, मोहम्मदी-खीरी';
+document.getElementById('in_matter').value='1. यह कि मैं उपरोक्त पते का स्थायी निवासी हूँ तथा भारत का नागरिक हूँ।\n2. यह कि मैं अपने पूर्ण होश-हवास व बिना किसी दबाव के यह शपथ पत्र बयान कर रहा/रही हूँ।\n3. यह कि ..................................................................................\n4. यह कि उपरोक्त सभी तथ्य मेरी निजी जानकारी व विश्वास में सत्य हैं।';
+}
+updatePreview();
+}
+function updatePreview(){
+var l=document.getElementById('in_lang').value;
+document.getElementById('out_court').textContent=document.getElementById('in_court').value;
+document.getElementById('out_title').textContent=document.getElementById('in_title').value;
+document.getElementById('out_matter').textContent=document.getElementById('in_matter').value;
+document.getElementById('out_date').textContent=document.getElementById('in_date').value;
+var nm=document.getElementById('in_name').value.trim()||'____________________';
+var ft=document.getElementById('in_father').value.trim()||'____________________';
+var ao=document.getElementById('in_age_occ').value.trim()||'____________________';
+var ad=document.getElementById('in_addr').value.trim()||'________________________________________';
+var dt=document.getElementById('in_date').value;
+if(l==='en'){
+document.getElementById('out_intro').innerHTML='I, <span class="b">'+nm+'</span>, S/o, D/o, W/o <span class="b">'+ft+'</span>, aged/occupation <span class="b">'+ao+'</span>, resident of <span class="b">'+ad+'</span>, do hereby solemnly affirm and declare on oath as under:';
+document.getElementById('out_verif_head').textContent='VERIFICATION';
+document.getElementById('out_verif_body').innerHTML='Verified on this <span class="b">'+dt+'</span> that the contents of this affidavit are true and correct to the best of my personal knowledge and belief. Nothing material has been concealed therefrom.';
+}else{
+document.getElementById('out_intro').innerHTML='मैं <span class="b">'+nm+'</span> पुत्र/पुत्री/पत्नी श्री <span class="b">'+ft+'</span>, आयु व व्यवसाय <span class="b">'+ao+'</span>, निवासी <span class="b">'+ad+'</span>, सशपथ निम्नलिखित बयान करता/करती हूँ:';
+document.getElementById('out_verif_head').textContent='सत्यापन (VERIFICATION)';
+document.getElementById('out_verif_body').innerHTML='मैं उपरोक्त शपथकर्ता आज दिनांक <span class="b">'+dt+'</span> को सत्यापित करता/करती हूँ कि इस शपथ पत्र की समस्त धाराएं मेरे निजी ज्ञान व विश्वास में सत्य एवं सही हैं। इसमें कोई तथ्य छिपाया नहीं गया है। ईश्वर मेरी मदद करे।';
+}
+}
+function loadSig(inp){var m1=document.getElementById('out_sig1'),m2=document.getElementById('out_sig2');if(inp.files&&inp.files[0]){var r=new FileReader();r.onload=function(e){m1.src=e.target.result;m1.style.display='block';m2.src=e.target.result;m2.style.display='block'};r.readAsDataURL(inp.files[0])}}
+function clearForm(){var x=['name','father','age_occ','addr'];for(var i=0;i<x.length;i++)document.getElementById('in_'+x[i]).value='';document.getElementById('in_sig').value='';document.getElementById('out_sig1').style.display='none';document.getElementById('out_sig2').style.display='none';updatePreview()}
+window.onload=updatePreview;
+</script>
+</body>
+</html>

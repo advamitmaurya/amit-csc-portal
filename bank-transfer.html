@@ -1,0 +1,240 @@
+<!DOCTYPE html>
+<html lang="hi">
+<head>
+<meta charset="UTF-8">
+<title>ऑल-इन-वन बैंक प्रार्थना पत्र जनरेटर</title>
+<style>
+*{box-sizing:border-box;font-family:'Segoe UI','Nirmala UI','Mangal',sans-serif}
+body{margin:0;padding:15px;background:#f0f2f5;display:flex;gap:20px;flex-wrap:wrap}
+.form-panel{flex:1;min-width:340px;max-width:460px;background:#fff;padding:16px;border-radius:8px;box-shadow:0 4px 12px rgba(0,0,0,0.1);height:fit-content}
+.form-panel h2{margin-top:0;color:#1a73e8;font-size:18px;border-bottom:2px solid #e8f0fe;padding-bottom:8px}
+.hint{background:#e8f0fe;color:#1967d2;padding:6px 10px;border-radius:5px;font-size:12px;margin-bottom:12px}
+.grid-2{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.form-group{margin-bottom:9px}
+label{display:block;font-size:12px;font-weight:600;color:#333;margin-bottom:3px}
+input[type="text"],select{width:100%;padding:6px 8px;border:1px solid #ccc;border-radius:5px;font-size:13px}
+select.highlight{border:1.5px solid #1a73e8;background:#f4f8ff;font-weight:600;color:#0d47a1}
+input[type="file"]{width:100%;padding:4px;border:1px dashed #1a73e8;border-radius:5px;font-size:11.5px;background:#f8fbff;cursor:pointer}
+.ctrl-row{display:none;margin-top:4px;align-items:center;justify-content:space-between;gap:5px;background:#f9f9f9;padding:4px 6px;border-radius:4px;border:1px solid #eee}
+.btn-rm{padding:3px 8px;background:#ffebee;color:#c62828;border:1px solid #ffcdd2;border-radius:4px;font-size:11px;font-weight:600;cursor:pointer;flex:unset}
+.btn-group{display:flex;gap:10px;margin-top:12px}
+button{flex:1;padding:10px;border:none;border-radius:5px;font-size:14px;font-weight:bold;cursor:pointer}
+.btn-print{background:#1a73e8;color:#fff}
+.btn-clear{background:#e0e0e0;color:#333}
+.preview-panel{flex:2;min-width:600px;display:flex;justify-content:center}
+.a4-sheet{width:210mm;min-height:297mm;background:#fff;padding:22mm 24mm;box-shadow:0 4px 12px rgba(0,0,0,0.15);border:1px solid #ddd;color:#000;font-size:15px;line-height:1.85}
+.to-block{margin-bottom:22px}
+.indent{padding-left:38px}
+.subject-line{font-weight:bold;margin:16px 0}
+.para{text-indent:38px;text-align:justify;margin-bottom:14px}
+.bold-val{font-weight:bold}
+.bottom-section{display:flex;justify-content:space-between;align-items:flex-end;margin-top:35px}
+.date-box{padding-bottom:10px}
+.applicant-box{min-width:225px;text-align:left}
+.media-wrap{min-height:48px;display:flex;align-items:flex-end;gap:12px;margin-bottom:4px}
+#out_sig{height:40px;width:auto;max-width:135px;object-fit:contain;display:none}
+#out_thumb{height:48px;width:auto;max-width:55px;object-fit:contain;display:none}
+@media print{@page{size:A4 portrait;margin:15mm}body{background:none;padding:0}.form-panel{display:none!important}.preview-panel{width:100%;min-width:unset}.a4-sheet{box-shadow:none;border:none;width:100%;min-height:unset;padding:5mm 8mm}}
+</style>
+</head>
+<body>
+<div class="form-panel">
+<h2>🏦 बैंक प्रार्थना पत्र जनरेटर (5-in-1)</h2>
+<div class="hint">💡 पहले <b>आवेदन का प्रकार</b> चुनें, फिर इंग्लिश में लिखकर <b>Space</b> दबाएं (हिंदी में बदलेगा)।</div>
+
+<div class="form-group">
+<label>1. आवेदन का प्रकार चुनें (Select Application Type)</label>
+<select id="in_type" class="highlight" onchange="updatePreview()">
+<option value="transfer">1. बैंक खाता ट्रांसफर करवाने हेतु</option>
+<option value="close">2. बैंक खाता बंद (Close) करवाने हेतु</option>
+<option value="mobile">3. मोबाइल नंबर अपडेट / लिंक करवाने हेतु</option>
+<option value="statement">4. बैंक लेनदेन का विवरण (Statement) लेने हेतु</option>
+<option value="upgrade">5. छोटे खाते को बड़ा करवाने हेतु (Minor to Major / KYC)</option>
+</select>
+</div>
+
+<div class="grid-2">
+<div class="form-group"><label>2. बैंक का नाम (वैकल्पिक)</label><input type="text" id="in_bank" class="hindi-input" placeholder="उदा: इंडियन बैंक / आर्यावर्त बैंक" oninput="updatePreview()"></div>
+<div class="form-group"><label>3. वर्तमान शाखा व जिला</label><input type="text" id="in_cur_branch" class="hindi-input" value="मोहम्मदी, जिला खीरी" oninput="updatePreview()"></div>
+</div>
+
+<div class="grid-2">
+<div class="form-group"><label>4. आवेदक प्रकार</label><select id="in_gender" onchange="updatePreview()"><option value="female">प्रार्थिनी (महिला)</option><option value="male">प्रार्थी (पुरुष)</option></select></div>
+<div class="form-group"><label>5. आवेदक का नाम</label><input type="text" id="in_name" class="hindi-input" placeholder="उदा: Mainshi" oninput="updatePreview()"></div>
+</div>
+
+<div class="grid-2">
+<div class="form-group"><label>6. संबंध</label><select id="in_rel" onchange="updatePreview()"><option value="पुत्री">पुत्री (D/o)</option><option value="पुत्र">पुत्र (S/o)</option><option value="पत्नी">पत्नी (W/o)</option></select></div>
+<div class="form-group"><label>7. पिता / पति का नाम</label><input type="text" id="in_father" class="hindi-input" placeholder="उदा: Rajendra" oninput="updatePreview()"></div>
+</div>
+
+<div class="grid-2">
+<div class="form-group"><label>8. ग्राम / मोहल्ला</label><input type="text" id="in_vill" class="hindi-input" placeholder="उदा: बढ़ैया" oninput="updatePreview()"></div>
+<div class="form-group"><label>9. पोस्ट व जिला</label><input type="text" id="in_post_dist" class="hindi-input" placeholder="उदा: बढ़ैया, जिला खीरी" oninput="updatePreview()"></div>
+</div>
+
+<div class="grid-2">
+<div class="form-group"><label>10. बैंक खाता संख्या</label><input type="text" id="in_acc" placeholder="खाता संख्या लिखें" oninput="updatePreview()"></div>
+<div class="form-group" id="box_extra">
+<label id="lbl_extra">11. नई शाखा (जहाँ ट्रांसफर करना है)</label>
+<input type="text" id="in_extra" class="hindi-input" placeholder="उदा: कुहिलिया ब्रांच" oninput="updatePreview()">
+</div>
+</div>
+
+<div class="grid-2">
+<div class="form-group"><label>12. मोबाइल नंबर</label><input type="text" id="in_mobile" placeholder="10 अंकों का नंबर" oninput="updatePreview()"></div>
+<div class="form-group"><label>13. दिनांक</label><input type="text" id="in_date" value="09-12-2026" oninput="updatePreview()"></div>
+</div>
+
+<div class="grid-2">
+<div class="form-group">
+<label>14. हस्ताक्षर अपलोड (Optional)</label>
+<input type="file" id="in_sig" accept="image/*" onchange="loadImg(this,'out_sig','ctrl_sig')">
+<div class="ctrl-row" id="ctrl_sig">
+<input type="range" min="25" max="65" value="40" oninput="document.getElementById('out_sig').style.height=this.value+'px'" style="flex:1">
+<button type="button" class="btn-rm" onclick="rmImg('in_sig','out_sig','ctrl_sig')">हटाएं</button>
+</div>
+</div>
+<div class="form-group">
+<label>15. अंगूठा अपलोड (Optional)</label>
+<input type="file" id="in_thumb" accept="image/*" onchange="loadImg(this,'out_thumb','ctrl_thumb')">
+<div class="ctrl-row" id="ctrl_thumb">
+<input type="range" min="30" max="75" value="48" oninput="document.getElementById('out_thumb').style.height=this.value+'px'" style="flex:1">
+<button type="button" class="btn-rm" onclick="rmImg('in_thumb','out_thumb','ctrl_thumb')">हटाएं</button>
+</div>
+</div>
+</div>
+
+<div class="btn-group">
+<button type="button" class="btn-clear" onclick="clearForm()">खाली करें</button>
+<button type="button" class="btn-print" onclick="window.print()">🖨️ प्रिंट करें</button>
+</div>
+</div>
+
+<div class="preview-panel">
+<div class="a4-sheet">
+<div class="to-block">
+<div>सेवा में,</div>
+<div class="indent">श्रीमान शाखा प्रबन्धक महोदय,</div>
+<div class="indent" id="out_bank_row" style="display:none"><span id="out_bank"></span></div>
+<div class="indent"><span id="out_cur_branch">मोहम्मदी, जिला खीरी</span>।</div>
+</div>
+
+<div class="subject-line" id="out_subject">विषय: बैंक खाता स्थानांतरण (ट्रांसफर) करने के संबंध में।</div>
+
+<div>महोदय,</div>
+<div class="para" id="out_body1"></div>
+<div class="para" id="out_body2"></div>
+
+<div class="bottom-section">
+<div class="date-box"><b>दिनांक:</b> <span id="out_date">09-12-2026</span></div>
+<div class="applicant-box">
+<div class="media-wrap">
+<img id="out_sig" src="" alt="Signature">
+<img id="out_thumb" src="" alt="Thumb">
+</div>
+<div><b id="out_role2">प्रार्थिनी</b></div>
+<div><span class="bold-val" id="out_name2"></span> <span id="out_rel2">पुत्री</span> <span id="out_father2"></span></div>
+<div>निवासी ग्राम <span id="out_vill2"></span></div>
+<div>पोस्ट <span id="out_post_dist2"></span></div>
+<div>मोबाइल नं.: <span id="out_mobile"></span></div>
+</div>
+</div>
+</div>
+</div>
+
+<script>
+function updatePreview(){
+var tp=document.getElementById('in_type').value;
+var g=document.getElementById('in_gender').value;
+var isF=(g==='female');
+var role=isF?'प्रार्थिनी':'प्रार्थी';
+var kika=isF?'की':'का';
+var want=isF?'चाहती हूँ':'चाहता हूँ';
+var rel=document.getElementById('in_rel').value;
+
+document.getElementById('out_role2').textContent=role;
+document.getElementById('out_rel2').textContent=rel;
+
+var bk=document.getElementById('in_bank').value.trim();
+document.getElementById('out_bank').textContent=bk;
+document.getElementById('out_bank_row').style.display=bk?'block':'none';
+
+document.getElementById('out_cur_branch').textContent=document.getElementById('in_cur_branch').value;
+document.getElementById('out_date').textContent=document.getElementById('in_date').value;
+document.getElementById('out_mobile').textContent=document.getElementById('in_mobile').value;
+
+var nm=document.getElementById('in_name').value.trim();
+var ft=document.getElementById('in_father').value.trim();
+var vl=document.getElementById('in_vill').value.trim();
+var pd=document.getElementById('in_post_dist').value.trim();
+var ac=document.getElementById('in_acc').value.trim();
+var ex=document.getElementById('in_extra').value.trim();
+
+document.getElementById('out_name2').textContent=nm;
+document.getElementById('out_father2').textContent=ft;
+document.getElementById('out_vill2').textContent=vl;
+document.getElementById('out_post_dist2').textContent=pd;
+
+var dName='<span class="bold-val">'+(nm||'....................')+'</span>';
+var dFather='<span class="bold-val">'+(ft||'....................')+'</span>';
+var dVill='<span class="bold-val">'+(vl||'..............')+'</span>';
+var dPost='<span class="bold-val">'+(pd||'....................')+'</span>';
+var dAcc='<span class="bold-val">'+(ac||'....................')+'</span>';
+var dEx='<span class="bold-val">'+(ex||'....................')+'</span>';
+
+var boxEx=document.getElementById('box_extra');
+var lblEx=document.getElementById('lbl_extra');
+var inpEx=document.getElementById('in_extra');
+
+var intro='निवेदन है कि '+role+' '+dName+' '+rel+' '+dFather+' निवासी ग्राम '+dVill+' पोस्ट '+dPost+' '+kika+' निवासी हूँ। ';
+var sub='',b1='',b2='';
+
+if(tp==='transfer'){
+boxEx.style.visibility='visible';
+lblEx.textContent='11. नई शाखा (जहाँ ट्रांसफर करना है)';
+inpEx.placeholder='उदा: कुहिलिया ब्रांच';
+sub='विषय: बैंक खाता स्थानांतरण (ट्रांसफर) करने के संबंध में।';
+b1=intro+'आपकी शाखा में मेरा खाता संख्या '+dAcc+' चल रहा है, जिसे मैं '+dEx+' में ट्रांसफर करवाना '+want;
+b2='अतः श्रीमान जी आपसे निवेदन है कि मेरा खाता ट्रांसफर करने की कृपा करें। आपकी महान कृपा होगी।';
+}else if(tp==='close'){
+boxEx.style.visibility='visible';
+lblEx.textContent='11. खाता बंद करने का कारण (वैकल्पिक)';
+inpEx.placeholder='उदा: व्यक्तिगत कारण / आवश्यकता न होने पर';
+var reason=ex?(' ('+ex+')'):'';
+sub='विषय: बैंक खाता बंद (Close) करने के संबंध में।';
+b1=intro+'आपकी शाखा में मेरा बचत खाता संख्या '+dAcc+' चल रहा है। किन्हीं कारणों'+reason+' से अब मैं इस खाते को आगे संचालित करने में असमर्थ हूँ और अपना खाता बंद करवाना '+want;
+b2='अतः श्रीमान जी आपसे निवेदन है कि मेरा उपरोक्त बैंक खाता बंद कर शेष जमा धनराशि मुझे प्रदान करने की कृपा करें। आपकी महान कृपा होगी।';
+}else if(tp==='mobile'){
+boxEx.style.visibility='visible';
+lblEx.textContent='11. नया मोबाइल नंबर (जो लिंक करना है)';
+inpEx.placeholder='10 अंकों का नया नंबर';
+sub='विषय: बैंक खाते में मोबाइल नंबर अपडेट / लिंक करने के संबंध में।';
+b1=intro+'आपकी शाखा में मेरा खाता संख्या '+dAcc+' संचालित है। मेरे खाते में पुराना मोबाइल नंबर बंद हो जाने / रजिस्टर्ड न होने के कारण लेनदेन की जानकारी प्राप्त नहीं हो पा रही है। मैं अपने खाते में नया मोबाइल नंबर '+dEx+' लिंक करवाना '+want;
+b2='अतः श्रीमान जी आपसे निवेदन है कि मेरे उपरोक्त खाते में नया मोबाइल नंबर अपडेट करने की कृपा करें। आपकी महान कृपा होगी।';
+}else if(tp==='statement'){
+boxEx.style.visibility='visible';
+lblEx.textContent='11. विवरण अवधि (कब से कब तक)';
+inpEx.placeholder='उदा: 01-04-2026 से 09-12-2026 तक';
+sub='विषय: बैंक खाते के लेनदेन का विवरण (Bank Statement) प्रदान करने के संबंध में।';
+b1=intro+'आपकी शाखा में मेरा खाता संख्या '+dAcc+' चल रहा है। मुझे आवश्यक कार्य हेतु दिनांक '+dEx+' तक के बैंक लेनदेन का विवरण (बैंक स्टेटमेंट) चाहिए।';
+b2='अतः श्रीमान जी आपसे निवेदन है कि मेरे उपरोक्त खाते का लेनदेन विवरण (Statement) प्रमाणित कर प्रदान करने की कृपा करें। आपकी महान कृपा होगी।';
+}else if(tp==='upgrade'){
+boxEx.style.visibility='hidden';
+sub='विषय: छोटे बचत खाते (Minor/Basic) को सामान्य बड़े खाते में परिवर्तित करने के संबंध में।';
+b1=intro+'आपकी शाखा में मेरा छोटा खाता (Minor / Basic Account) संख्या '+dAcc+' संचालित है। अब मैं वयस्क हो '+ (isF?'गई हूँ':'गया हूँ') +' तथा मुझे अधिक लेनदेन की आवश्यकता पड़ती है। मैं अपने इस छोटे खाते की केवाईसी (KYC) पूर्ण करवाकर इसे सामान्य बड़े बचत खाते में परिवर्तित करवाना '+want;
+b2='अतः श्रीमान जी आपसे निवेदन है कि संलग्न दस्तावेजों (आधार व पैन कार्ड) के आधार पर मेरा खाता बड़ा करने की कृपा करें। आपकी महान कृपा होगी।';
+}
+
+document.getElementById('out_subject').textContent=sub;
+document.getElementById('out_body1').innerHTML=b1;
+document.getElementById('out_body2').textContent=b2;
+}
+function loadImg(inp,imgId,ctrlId){var m=document.getElementById(imgId),c=document.getElementById(ctrlId);if(inp.files&&inp.files[0]){var r=new FileReader();r.onload=function(e){m.src=e.target.result;m.style.display='block';c.style.display='flex'};r.readAsDataURL(inp.files[0])}}
+function rmImg(inpId,imgId,ctrlId){document.getElementById(inpId).value='';var m=document.getElementById(imgId);m.src='';m.style.display='none';document.getElementById(ctrlId).style.display='none'}
+function clearForm(){var x=['bank','name','father','vill','post_dist','acc','extra','mobile'];for(var i=0;i<x.length;i++)document.getElementById('in_'+x[i]).value='';rmImg('in_sig','out_sig','ctrl_sig');rmImg('in_thumb','out_thumb','ctrl_thumb');updatePreview()}
+var h=document.querySelectorAll('.hindi-input');for(var j=0;j<h.length;j++){h[j].addEventListener('keyup',async function(e){if(e.key===' '||e.keyCode===32){var w=this.value.trim().split(/\s+/),l=w[w.length-1];if(l&&/^[a-zA-Z]+$/.test(l)){try{var r=await fetch('https://inputtools.google.com/request?text='+encodeURIComponent(l)+'&itc=hi-t-i0-und&num=1&cp=0&cs=1&ie=utf-8&oe=utf-8'),d=await r.json();if(d[0]==='SUCCESS'&&d[1][0][1][0]){w[w.length-1]=d[1][0][1][0];this.value=w.join(' ')+' ';updatePreview()}}catch(err){}}}})}
+window.onload=updatePreview;
+</script>
+</body>
+</html>

@@ -1,0 +1,646 @@
+<!DOCTYPE html>
+<html lang="hi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>अमित जन सुविधा केंद्र - Aadhaar PAC Management</title>
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Devanagari:wght@600;700;800&family=Plus+Jakarta+Sans:wght@500;600;700;800&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --red: #d91e2a;
+      --blue: #1e3a8a;
+      --gold: #ffd60a;
+      --green: #16a34a;
+      --bg: #eef2f7;
+      --surface: #ffffff;
+      --text: #0f172a;
+      --muted: #64748b;
+      --border: #e2e8f0;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: 'Plus Jakarta Sans', 'Noto Sans Devanagari', sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      padding: 18px 14px 40px;
+    }
+    .wrapper { max-width: 880px; margin: 0 auto; }
+
+    /* Brand Header */
+    .brand-card {
+      background: linear-gradient(135deg, #ffffff 0%, #fffbeb 100%);
+      border-radius: 18px;
+      padding: 14px 22px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      border: 1px solid #fde68a;
+      border-left: 6px solid var(--red);
+      box-shadow: 0 8px 24px rgba(15, 23, 42, 0.05);
+      margin-bottom: 18px;
+      flex-wrap: wrap;
+    }
+    .brand-left { display: flex; align-items: center; gap: 16px; }
+    .logo-wrapper {
+      width: 88px;
+      height: 88px;
+      border-radius: 50%;
+      overflow: hidden;
+      flex-shrink: 0;
+      background: #fff;
+      box-shadow: 0 3px 10px rgba(0,0,0,0.08);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .logo-wrapper img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+    }
+    .brand-title h1 {
+      font-family: 'Noto Sans Devanagari', sans-serif;
+      font-size: 1.65rem;
+      font-weight: 800;
+      color: var(--red);
+      line-height: 1.15;
+    }
+    .brand-title span {
+      display: inline-block;
+      margin-top: 5px;
+      background: var(--blue);
+      color: #fff;
+      font-size: 0.78rem;
+      font-weight: 700;
+      padding: 3px 10px;
+      border-radius: 6px;
+      letter-spacing: 0.5px;
+    }
+    .btn-settings {
+      background: #f1f5f9;
+      border: 1px solid #cbd5e1;
+      color: #334155;
+      padding: 8px 14px;
+      border-radius: 10px;
+      font-size: 0.82rem;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .btn-settings:hover { background: #e2e8f0; }
+
+    /* Setup Drawer */
+    .setup-box {
+      background: #fff7ed;
+      border: 1.5px dashed #f97316;
+      border-radius: 14px;
+      padding: 14px 18px;
+      margin-bottom: 18px;
+      display: none;
+    }
+    .setup-box.show { display: block; }
+    .setup-box p { font-size: 0.84rem; color: #9a3412; font-weight: 600; margin-bottom: 8px; }
+    .setup-row { display: flex; gap: 10px; }
+    .setup-row input {
+      flex: 1;
+      padding: 9px 12px;
+      border: 1.5px solid #fdba74;
+      border-radius: 8px;
+      font-size: 0.85rem;
+    }
+    .setup-row button {
+      background: #ea580c;
+      color: #fff;
+      border: none;
+      padding: 9px 18px;
+      border-radius: 8px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    /* Counters */
+    .counters {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 12px;
+      margin-bottom: 18px;
+    }
+    .c-box {
+      background: var(--surface);
+      padding: 14px 16px;
+      border-radius: 14px;
+      border: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+    .c-box small { font-size: 0.8rem; color: var(--muted); font-weight: 700; }
+    .c-box strong { font-size: 1.65rem; font-weight: 800; }
+    .c-avail strong { color: var(--green); }
+    .c-used strong { color: var(--red); }
+    .c-total strong { color: var(--blue); }
+
+    /* Entry Box */
+    .entry-panel {
+      background: var(--surface);
+      padding: 18px 20px;
+      border-radius: 16px;
+      border: 1px solid var(--border);
+      box-shadow: 0 4px 14px rgba(0,0,0,0.03);
+      margin-bottom: 18px;
+    }
+    .entry-label {
+      font-size: 0.88rem;
+      font-weight: 700;
+      color: #334155;
+      margin-bottom: 8px;
+      display: flex;
+      justify-content: space-between;
+    }
+    .digit-hint { color: var(--blue); font-size: 0.8rem; }
+    .entry-flex { display: flex; gap: 12px; }
+    .pac-input {
+      flex: 1;
+      padding: 12px 16px;
+      font-size: 1.4rem;
+      font-weight: 800;
+      letter-spacing: 5px;
+      border: 2px solid #cbd5e1;
+      border-radius: 12px;
+      color: var(--blue);
+      outline: none;
+    }
+    .pac-input:focus {
+      border-color: var(--blue);
+      box-shadow: 0 0 0 4px rgba(30, 58, 138, 0.1);
+    }
+    .btn-add {
+      background: var(--blue);
+      color: #fff;
+      border: none;
+      padding: 0 28px;
+      border-radius: 12px;
+      font-size: 1rem;
+      font-weight: 700;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+    .btn-add:hover { background: #172554; }
+    .btn-add:disabled { background: #94a3b8; cursor: not-allowed; }
+
+    /* Controls & Search */
+    .controls {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      margin-bottom: 12px;
+      flex-wrap: wrap;
+    }
+    .filter-group { display: flex; gap: 6px; }
+    .f-btn {
+      background: var(--surface);
+      border: 1px solid #cbd5e1;
+      padding: 8px 15px;
+      border-radius: 10px;
+      font-size: 0.84rem;
+      font-weight: 700;
+      color: #475569;
+      cursor: pointer;
+    }
+    .f-btn.active {
+      background: var(--blue);
+      color: #fff;
+      border-color: var(--blue);
+    }
+    .right-tools { display: flex; gap: 8px; }
+    .search-box {
+      padding: 8px 12px;
+      border: 1px solid #cbd5e1;
+      border-radius: 10px;
+      font-size: 0.85rem;
+      width: 170px;
+      outline: none;
+    }
+    .btn-sync {
+      background: var(--surface);
+      border: 1px solid #cbd5e1;
+      padding: 8px 14px;
+      border-radius: 10px;
+      font-size: 0.84rem;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    /* Data List */
+    .list-card {
+      background: var(--surface);
+      border-radius: 16px;
+      border: 1px solid var(--border);
+      overflow-x: auto;
+      box-shadow: 0 4px 14px rgba(0,0,0,0.03);
+    }
+    table { width: 100%; border-collapse: collapse; min-width: 540px; }
+    th {
+      background: #f8fafc;
+      color: #475569;
+      font-size: 0.78rem;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+      text-align: left;
+      padding: 13px 16px;
+      border-bottom: 1px solid var(--border);
+    }
+    td {
+      padding: 13px 16px;
+      border-bottom: 1px solid var(--border);
+      font-size: 0.92rem;
+    }
+    tr:last-child td { border-bottom: none; }
+    tr.is-used { background: #fafafa; }
+    .code-pill {
+      font-family: 'Courier New', monospace;
+      font-size: 1.25rem;
+      font-weight: 800;
+      letter-spacing: 2.5px;
+      color: #0f172a;
+      background: #f1f5f9;
+      padding: 4px 10px;
+      border-radius: 8px;
+      display: inline-block;
+    }
+    tr.is-used .code-pill {
+      text-decoration: line-through;
+      color: #94a3b8;
+      background: #f8fafc;
+    }
+    .status-tag {
+      padding: 4px 11px;
+      border-radius: 99px;
+      font-size: 0.75rem;
+      font-weight: 800;
+    }
+    .tag-avail { background: #dcfce7; color: #15803d; }
+    .tag-used { background: #fee2e2; color: #b91c1c; }
+
+    .btn-group { display: flex; gap: 8px; }
+    .act-copy {
+      background: #0284c7;
+      color: #fff;
+      border: none;
+      padding: 8px 14px;
+      border-radius: 8px;
+      font-size: 0.83rem;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .act-copy:hover { background: #0369a1; }
+    .act-used {
+      background: var(--green);
+      color: #fff;
+      border: none;
+      padding: 8px 14px;
+      border-radius: 8px;
+      font-size: 0.83rem;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .act-used:hover { background: #15803d; }
+    .act-used:disabled {
+      background: #e2e8f0;
+      color: #64748b;
+      cursor: default;
+    }
+
+    .toast {
+      position: fixed;
+      bottom: 22px;
+      right: 22px;
+      background: #0f172a;
+      color: #fff;
+      padding: 12px 20px;
+      border-radius: 12px;
+      font-size: 0.9rem;
+      font-weight: 600;
+      display: none;
+      box-shadow: 0 10px 25px rgba(0,0,0,0.2);
+      z-index: 100;
+    }
+
+    @media (max-width: 600px) {
+      .entry-flex { flex-direction: column; }
+      .btn-add { height: 48px; }
+      .counters { grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+<body>
+
+<div class="wrapper">
+  <div class="brand-card">
+    <div class="brand-left">
+      <!-- आपका असली लोगो (logo.jpg) + ऑटो SVG बैकअप -->
+      <div class="logo-wrapper" id="logoContainer">
+        <img src="logo.jpg" alt="अमित जन सुविधा केंद्र" onerror="renderFallbackLogo()" />
+      </div>
+      <div class="brand-title">
+        <h1>अमित जन सुविधा केंद्र</h1>
+        <span>AADHAAR UCL • PAC MANAGEMENT SYSTEM</span>
+      </div>
+    </div>
+    <button class="btn-settings" onclick="toggleSetup()">⚙️ Sheet URL सेटअप</button>
+  </div>
+
+  <div class="setup-box" id="setupBox">
+    <p>यहाँ केवल अपना Google Apps Script Web App URL (.../exec) पेस्ट करके Save करें:</p>
+    <div class="setup-row">
+      <input type="text" id="urlInput" placeholder="https://script.google.com/macros/s/...../exec" />
+      <button onclick="saveScriptUrl()">Save URL</button>
+    </div>
+  </div>
+
+  <div class="counters">
+    <div class="c-box c-avail">
+      <small>Available (बचे हुए)</small>
+      <strong id="countAvail">0</strong>
+    </div>
+    <div class="c-box c-used">
+      <small>Used (इस्तेमाल हुए)</small>
+      <strong id="countUsed">0</strong>
+    </div>
+    <div class="c-box c-total">
+      <small>Total PAC (कुल)</small>
+      <strong id="countTotal">0</strong>
+    </div>
+  </div>
+
+  <div class="entry-panel">
+    <div class="entry-label">
+      <span>नया 8-Digit PAC कोड दर्ज करें</span>
+      <span class="digit-hint" id="digitCounter">0 / 8 अंक</span>
+    </div>
+    <div class="entry-flex">
+      <input type="text" id="pacInput" class="pac-input" maxlength="8" inputmode="numeric" placeholder="••••••••" />
+      <button class="btn-add" id="btnAdd" onclick="saveNewPAC()">+ Save PAC</button>
+    </div>
+  </div>
+
+  <div class="controls">
+    <div class="filter-group">
+      <button class="f-btn active" onclick="changeTab('Available', this)">Available</button>
+      <button class="f-btn" onclick="changeTab('Used', this)">Used</button>
+      <button class="f-btn" onclick="changeTab('All', this)">All</button>
+    </div>
+    <div class="right-tools">
+      <input type="text" class="search-box" id="searchBox" placeholder="🔍 PAC खोजें..." oninput="renderList()" />
+      <button class="btn-sync" onclick="fetchList()">🔄 Refresh</button>
+    </div>
+  </div>
+
+  <div class="list-card">
+    <table>
+      <thead>
+        <tr>
+          <th>क्र.</th>
+          <th>8-Digit PAC</th>
+          <th>Status</th>
+          <th>Added Date</th>
+          <th>Action</th>
+        </tr>
+      </thead>
+      <tbody id="tableBody">
+        <tr><td colspan="5" style="text-align:center; padding:26px; color:#64748b;">डेटा लोड हो रहा है...</td></tr>
+      </tbody>
+    </table>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+  // यदि logo.jpg फ़ोल्डर में न मिले तो हूबहू वैसा ही SVG लोगो दिखाएं
+  function renderFallbackLogo() {
+    document.getElementById("logoContainer").innerHTML = `
+      <svg viewBox="0 0 200 200" width="88" height="88" xmlns="http://www.w3.org/2000/svg">
+        <circle cx="100" cy="100" r="96" fill="#ffffff" stroke="#e11d2a" stroke-width="5"/>
+        <circle cx="100" cy="100" r="61" fill="#ffea00" stroke="#e11d2a" stroke-width="4"/>
+        <defs>
+          <path id="topArc" d="M 23,100 A 77,77 0 1,1 177,100" />
+          <path id="botArc" d="M 20,106 A 80,80 0 0,0 180,106" />
+        </defs>
+        <text fill="#e11d2a" font-family="Noto Sans Devanagari, sans-serif" font-size="19" font-weight="800">
+          <textPath href="#topArc" startOffset="50%" text-anchor="middle">अमित जन सुविधा केंद्र</textPath>
+        </text>
+        <text fill="#e11d2a" font-family="Noto Sans Devanagari, sans-serif" font-size="15.5" font-weight="800">
+          <textPath href="#botArc" startOffset="50%" text-anchor="middle">हर कदम पर आपकी मदद</textPath>
+        </text>
+        <circle cx="23" cy="100" r="8.5" fill="#1e227a"/>
+        <circle cx="177" cy="100" r="8.5" fill="#1e227a"/>
+        <rect x="106" y="56" width="32" height="58" rx="3" fill="#1e293b"/>
+        <rect x="122" y="61" width="12" height="46" fill="#64748b"/>
+        <rect x="56" y="64" width="54" height="42" rx="3" fill="#0f172a"/>
+        <rect x="60" y="68" width="46" height="33" fill="#0284c7"/>
+        <rect x="78" y="106" width="10" height="8" fill="#94a3b8"/>
+        <rect x="70" y="113" width="26" height="4" rx="2" fill="#cbd5e1"/>
+        <polygon points="78,122 122,115 136,126 90,136" fill="#1e293b"/>
+        <ellipse cx="68" cy="133" rx="6" ry="9" transform="rotate(-20 68 133)" fill="#1e293b"/>
+      </svg>
+    `;
+  }
+
+  const STORAGE_KEY = "amit_csc_pac_url_v2";
+  let pacData = [];
+  let activeTab = "Available";
+
+  function getScriptUrl() {
+    const saved = (localStorage.getItem(STORAGE_KEY) || "").trim();
+    if (saved.startsWith("https://script.google.com/macros/s/") && saved.endsWith("/exec")) {
+      return saved;
+    }
+    return "";
+  }
+
+  function toggleSetup() {
+    const box = document.getElementById("setupBox");
+    box.classList.toggle("show");
+    document.getElementById("urlInput").value = getScriptUrl();
+  }
+
+  function saveScriptUrl() {
+    const val = document.getElementById("urlInput").value.trim();
+    if (!val.startsWith("https://script.google.com/macros/s/") || !val.endsWith("/exec")) {
+      alert("गलत लिंक! केवल https://script.google.com/macros/s/...../exec वाला लिंक पेस्ट करें।");
+      return;
+    }
+    localStorage.setItem(STORAGE_KEY, val);
+    document.getElementById("setupBox").classList.remove("show");
+    notify("✅ URL सेव हो गया! डेटा लोड हो रहा है...");
+    fetchList();
+  }
+
+  const pacInput = document.getElementById("pacInput");
+  pacInput.addEventListener("input", function() {
+    this.value = this.value.replace(/\D/g, "").slice(0, 8);
+    document.getElementById("digitCounter").textContent = `${this.value.length} / 8 अंक`;
+  });
+
+  pacInput.addEventListener("keypress", function(e) {
+    if (e.key === "Enter") saveNewPAC();
+  });
+
+  function notify(msg) {
+    const t = document.getElementById("toast");
+    t.textContent = msg;
+    t.style.display = "block";
+    setTimeout(() => { t.style.display = "none"; }, 2600);
+  }
+
+  function formatDate(dStr) {
+    if (!dStr) return "-";
+    const d = new Date(dStr);
+    if (isNaN(d.getTime())) return dStr;
+    return d.toLocaleString("en-IN", { day: "2-digit", month: "short", year: "numeric", hour: "2-digit", minute: "2-digit" });
+  }
+
+  async function fetchList() {
+    const url = getScriptUrl();
+    const tbody = document.getElementById("tableBody");
+    if (!url) {
+      document.getElementById("setupBox").classList.add("show");
+      tbody.innerHTML = `<tr><td colspan="5" style="text-align:center; padding:24px; color:#ea580c; font-weight:700;">ऊपर बॉक्स में अपना Google Apps Script URL (.../exec) पेस्ट करके 'Save URL' दबाएं।</td></tr>`;
+      return;
+    }
+
+    tbody.innerHTML = `<tr><td colspan="5" style="text-align:center; padding:24px; color:#64748b;">Google Sheet से डेटा लोड हो रहा है...</td></tr>`;
+    try {
+      const response = await fetch(`${url}?action=read&_t=${Date.now()}`, {
+        method: "GET",
+        redirect: "follow"
+      });
+      const res = await response.json();
+      pacData = (res.data || []).reverse();
+      updateCounters();
+      renderList();
+    } catch (err) {
+      tbody.innerHTML = `<tr><td colspan="5" style="text-align:center; padding:24px; color:#dc2626; font-weight:600;">डेटा लोड नहीं हो सका। इंटरनेट जांचें या 🔄 Refresh दबाएं।</td></tr>`;
+    }
+  }
+
+  function updateCounters() {
+    const avail = pacData.filter(i => i.status === "Available").length;
+    const used = pacData.filter(i => i.status === "Used").length;
+    document.getElementById("countAvail").textContent = avail;
+    document.getElementById("countUsed").textContent = used;
+    document.getElementById("countTotal").textContent = pacData.length;
+  }
+
+  function changeTab(tab, btn) {
+    activeTab = tab;
+    document.querySelectorAll(".f-btn").forEach(b => b.classList.remove("active"));
+    btn.classList.add("active");
+    renderList();
+  }
+
+  function renderList() {
+    const tbody = document.getElementById("tableBody");
+    const q = document.getElementById("searchBox").value.trim();
+
+    const list = pacData.filter(item => {
+      const tabMatch = activeTab === "All" || item.status === activeTab;
+      const searchMatch = !q || String(item.pac).includes(q);
+      return tabMatch && searchMatch;
+    });
+
+    if (list.length === 0) {
+      tbody.innerHTML = `<tr><td colspan="5" style="text-align:center; padding:24px; color:#64748b;">कोई PAC रिकॉर्ड नहीं मिला।</td></tr>`;
+      return;
+    }
+
+    tbody.innerHTML = list.map((item, idx) => {
+      const used = item.status === "Used";
+      return `
+        <tr class="${used ? 'is-used' : ''}">
+          <td>${idx + 1}</td>
+          <td><span class="code-pill">${item.pac}</span></td>
+          <td><span class="status-tag ${used ? 'tag-used' : 'tag-avail'}">${used ? 'Used' : 'Available'}</span></td>
+          <td style="font-size:0.82rem; color:#64748b;">${formatDate(item.date)}</td>
+          <td>
+            <div class="btn-group">
+              <button class="act-copy" onclick="copyCode('${item.pac}')">📋 Copy</button>
+              <button class="act-used" ${used ? 'disabled' : ''} onclick="setUsed(${item.row}, this)">
+                ${used ? '✔ Used' : 'Mark Used'}
+              </button>
+            </div>
+          </td>
+        </tr>
+      `;
+    }).join("");
+  }
+
+  async function saveNewPAC() {
+    const url = getScriptUrl();
+    const pac = pacInput.value.trim();
+    const btn = document.getElementById("btnAdd");
+
+    if (!url) {
+      document.getElementById("setupBox").classList.add("show");
+      return;
+    }
+    if (pac.length !== 8) {
+      alert("कृपया पूरा 8 अंकों का PAC कोड दर्ज करें!");
+      pacInput.focus();
+      return;
+    }
+    if (pacData.some(i => String(i.pac) === pac)) {
+      alert("यह PAC नंबर पहले से लिस्ट में सेव है!");
+      return;
+    }
+
+    btn.disabled = true;
+    btn.textContent = "Saving...";
+
+    try {
+      await fetch(`${url}?action=add&pac=${encodeURIComponent(pac)}&_t=${Date.now()}`, {
+        method: "GET",
+        mode: "no-cors"
+      });
+      pacInput.value = "";
+      document.getElementById("digitCounter").textContent = "0 / 8 अंक";
+      notify("✅ PAC सेव हो गया!");
+      setTimeout(fetchList, 1200);
+    } catch (e) {
+      alert("सेव करने में समस्या आई, इंटरनेट जांचें।");
+    }
+
+    btn.disabled = false;
+    btn.textContent = "+ Save PAC";
+    pacInput.focus();
+  }
+
+  function copyCode(pac) {
+    navigator.clipboard.writeText(pac);
+    notify("📋 कॉपी हो गया: " + pac);
+  }
+
+  async function setUsed(row, btn) {
+    const url = getScriptUrl();
+    btn.disabled = true;
+    btn.textContent = "Updating...";
+    try {
+      await fetch(`${url}?action=mark_used&row=${row}&_t=${Date.now()}`, {
+        method: "GET",
+        mode: "no-cors"
+      });
+      notify("✔ PAC को Used मार्क कर दिया गया!");
+      setTimeout(fetchList, 1200);
+    } catch (e) {
+      alert("अपडेट करने में समस्या आई।");
+      btn.disabled = false;
+      btn.textContent = "Mark Used";
+    }
+  }
+
+  fetchList();
+</script>
+</body>
+</html>

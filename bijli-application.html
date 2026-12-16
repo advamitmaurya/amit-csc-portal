@@ -1,0 +1,130 @@
+<!DOCTYPE html>
+<html lang="hi">
+<head>
+<meta charset="UTF-8">
+<title>विधुत बिल सुधार प्रार्थना पत्र</title>
+<style>
+*{box-sizing:border-box;font-family:'Segoe UI','Nirmala UI','Mangal',sans-serif}
+body{margin:0;padding:15px;background:#f0f2f5;display:flex;gap:20px;flex-wrap:wrap}
+.form-panel{flex:1;min-width:320px;max-width:440px;background:#fff;padding:16px;border-radius:8px;box-shadow:0 4px 12px rgba(0,0,0,0.1);height:fit-content}
+.form-panel h2{margin-top:0;color:#1a73e8;font-size:18px;border-bottom:2px solid #e8f0fe;padding-bottom:8px}
+.hint{background:#e8f0fe;color:#1967d2;padding:6px 10px;border-radius:5px;font-size:12px;margin-bottom:12px}
+.grid-2{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.form-group{margin-bottom:9px}
+label{display:block;font-size:12px;font-weight:600;color:#333;margin-bottom:3px}
+input[type="text"],select,textarea{width:100%;padding:6px 8px;border:1px solid #ccc;border-radius:5px;font-size:13px}
+textarea{resize:vertical;min-height:54px}
+input[type="file"]{width:100%;padding:5px;border:1px dashed #1a73e8;border-radius:5px;font-size:12px;background:#f8fbff;cursor:pointer}
+.sig-controls{display:none;margin-top:6px;align-items:center;justify-content:space-between;gap:8px;background:#f9f9f9;padding:6px 8px;border-radius:5px;border:1px solid #eee}
+.btn-remove-sig{padding:4px 10px;background:#ffebee;color:#c62828;border:1px solid #ffcdd2;border-radius:4px;font-size:11px;font-weight:600;cursor:pointer;flex:unset}
+.btn-group{display:flex;gap:10px;margin-top:12px}
+button{flex:1;padding:10px;border:none;border-radius:5px;font-size:14px;font-weight:bold;cursor:pointer}
+.btn-print{background:#1a73e8;color:#fff}
+.btn-clear{background:#e0e0e0;color:#333}
+.preview-panel{flex:2;min-width:600px;display:flex;justify-content:center}
+.a4-sheet{width:210mm;min-height:297mm;background:#fff;padding:22mm 24mm;box-shadow:0 4px 12px rgba(0,0,0,0.15);border:1px solid #ddd;color:#000;font-size:15px;line-height:1.8}
+.to-block{margin-bottom:28px}
+.indent{padding-left:38px}
+.subject-body{margin-bottom:45px}
+.para{text-indent:38px;text-align:justify;margin-top:6px}
+.bold-val{font-weight:bold}
+.bottom-section{display:flex;justify-content:space-between;align-items:flex-start;margin-top:35px}
+.date-box{padding-top:35px}
+.applicant-box{min-width:210px;text-align:left}
+.sig-wrap{min-height:42px;display:flex;align-items:flex-end;margin-bottom:4px}
+#out_signature{height:40px;width:auto;max-width:150px;object-fit:contain;display:none}
+@media print{@page{size:A4 portrait;margin:15mm}body{background:none;padding:0}.form-panel{display:none!important}.preview-panel{width:100%;min-width:unset}.a4-sheet{box-shadow:none;border:none;width:100%;min-height:unset;padding:5mm 8mm}}
+</style>
+</head>
+<body>
+<div class="form-panel">
+<h2>विधुत बिल सुधार प्रार्थना पत्र</h2>
+<div class="hint">💡 <b>टिप:</b> इंग्लिश में लिखें और <b>Space</b> दबाएं, शब्द हिंदी में बदल जाएगा।</div>
+<div class="grid-2">
+<div class="form-group"><label>1. अधिकारी पद</label><input type="text" id="in_officer" class="hindi-input" value="श्रीमान उपखंड अधिकारी महोदय" oninput="updatePreview()"></div>
+<div class="form-group"><label>2. विधुत उपखंड / जिला</label><input type="text" id="in_division" class="hindi-input" value="विधुत उपखंड मोहम्मदी खीरी" oninput="updatePreview()"></div>
+</div>
+<div class="grid-2">
+<div class="form-group"><label>3. विधुत खाता संख्या (Account No.)</label><input type="text" id="in_acc" placeholder="उदा: 3102815000" oninput="updatePreview()"></div>
+<div class="form-group"><label>4. दिनांक</label><input type="text" id="in_date" value="09-12-2026" oninput="updatePreview()"></div>
+</div>
+<div class="form-group">
+<label>5. समस्या चुनें या नीचे लिखें</label>
+<select id="in_issue_select" onchange="setIssue()">
+<option value="मेरा बिजली बिल गलत आ रहा है इसकी जांच कर सही करने की कृपा करें।">बिजली बिल गलत आ रहा है (जांच/सुधार)</option>
+<option value="मेरा बिजली बिल रीडिंग से अधिक आ गया है इसे संशोधित करने की कृपा करें।">बिजली बिल रीडिंग से अधिक आ गया है</option>
+<option value="मेरा विधुत मीटर खराब हो गया है नया मीटर लगवाने की कृपा करें।">विधुत मीटर खराब है (नया लगवाने हेतु)</option>
+<option value="मेरे कनेक्शन का बिल जमा होने के बाद भी बकाया दिख रहा है इसे सही करने की कृपा करें।">बिल जमा होने पर भी बकाया दिख रहा है</option>
+</select>
+</div>
+<div class="form-group"><label>6. प्रार्थना पत्र का मुख्य विवरण</label><textarea id="in_issue" class="hindi-input" oninput="updatePreview()">मेरा बिजली बिल गलत आ रहा है इसकी जांच कर सही करने की कृपा करें।</textarea></div>
+<div class="grid-2">
+<div class="form-group"><label>7. आवेदक प्रकार</label><select id="in_title" onchange="updatePreview()"><option value="प्रार्थी">प्रार्थी (पुरुष)</option><option value="प्रार्थिनी">प्रार्थिनी (महिला)</option></select></div>
+<div class="form-group"><label>8. आवेदक का नाम</label><input type="text" id="in_name" class="hindi-input" placeholder="उदा: Munni Begam" oninput="updatePreview()"></div>
+</div>
+<div class="form-group"><label>9. पता (मोहल्ला / ग्राम)</label><input type="text" id="in_addr1" class="hindi-input" placeholder="उदा: इंडियन बैंक के सामने" oninput="updatePreview()"></div>
+<div class="grid-2">
+<div class="form-group"><label>10. शहर / जिला</label><input type="text" id="in_addr2" class="hindi-input" value="मोहम्मदी खीरी" oninput="updatePreview()"></div>
+<div class="form-group"><label>11. मोबाइल नंबर</label><input type="text" id="in_mobile" placeholder="10 अंकों का नंबर" oninput="updatePreview()"></div>
+</div>
+<div class="form-group">
+<label>12. हस्ताक्षर / अंगूठा अपलोड करें (Optional)</label>
+<input type="file" id="in_signature" accept="image/*" onchange="loadSignature(this)">
+<div class="sig-controls" id="sig_controls">
+<span style="font-size:11px">साइज:</span>
+<input type="range" id="sig_size" min="28" max="70" value="42" oninput="resizeSignature(this.value)" style="flex:1">
+<button type="button" class="btn-remove-sig" onclick="removeSignature()">हटाएं</button>
+</div>
+</div>
+<div class="btn-group">
+<button type="button" class="btn-clear" onclick="clearForm()">खाली करें</button>
+<button type="button" class="btn-print" onclick="window.print()">🖨️ प्रिंट करें</button>
+</div>
+</div>
+
+<div class="preview-panel">
+<div class="a4-sheet">
+<div class="to-block">
+<div>सेवा में,</div>
+<div class="indent" id="out_officer">श्रीमान उपखंड अधिकारी महोदय</div>
+<div class="indent" id="out_division">विधुत उपखंड मोहम्मदी खीरी</div>
+</div>
+
+<div class="subject-body">
+<div>महोदय,</div>
+<div class="para">
+मेरा विधुत खाता संख्या <span class="bold-val" id="out_acc">....................</span> है, <span id="out_issue">मेरा बिजली बिल गलत आ रहा है इसकी जांच कर सही करने की कृपा करें।</span> आपकी महान कृपा होगी।
+</div>
+</div>
+
+<div class="bottom-section">
+<div class="date-box">दिनांक <span id="out_date">09-12-2026</span></div>
+<div class="applicant-box">
+<div class="sig-wrap"><img id="out_signature" src="" alt="Sign"></div>
+<div id="out_title">प्रार्थी</div>
+<div id="out_name"></div>
+<div id="out_addr1"></div>
+<div id="out_addr2">मोहम्मदी खीरी</div>
+<div>मो. <span id="out_mobile"></span></div>
+</div>
+</div>
+</div>
+</div>
+
+<script>
+function setIssue(){document.getElementById('in_issue').value=document.getElementById('in_issue_select').value;updatePreview()}
+function updatePreview(){
+var f=['officer','division','date','issue','title','name','addr1','addr2','mobile'];
+for(var i=0;i<f.length;i++){var a=document.getElementById('in_'+f[i]),b=document.getElementById('out_'+f[i]);if(a&&b)b.textContent=a.value}
+var acc=document.getElementById('in_acc').value.trim();
+document.getElementById('out_acc').textContent=acc?acc:'....................';
+}
+function loadSignature(i){var m=document.getElementById('out_signature'),c=document.getElementById('sig_controls');if(i.files&&i.files[0]){var r=new FileReader();r.onload=function(e){m.src=e.target.result;m.style.display='block';c.style.display='flex'};r.readAsDataURL(i.files[0])}}
+function resizeSignature(v){document.getElementById('out_signature').style.height=v+'px'}
+function removeSignature(){document.getElementById('in_signature').value='';var m=document.getElementById('out_signature');m.src='';m.style.display='none';document.getElementById('sig_controls').style.display='none'}
+function clearForm(){var x=['acc','name','addr1','mobile'];for(var i=0;i<x.length;i++)document.getElementById('in_'+x[i]).value='';removeSignature();updatePreview()}
+var h=document.querySelectorAll('.hindi-input');for(var j=0;j<h.length;j++){h[j].addEventListener('keyup',async function(e){if(e.key===' '||e.keyCode===32){var w=this.value.trim().split(/\s+/),l=w[w.length-1];if(l&&/^[a-zA-Z]+$/.test(l)){try{var r=await fetch('https://inputtools.google.com/request?text='+encodeURIComponent(l)+'&itc=hi-t-i0-und&num=1&cp=0&cs=1&ie=utf-8&oe=utf-8'),d=await r.json();if(d[0]==='SUCCESS'&&d[1][0][1][0]){w[w.length-1]=d[1][0][1][0];this.value=w.join(' ')+' ';updatePreview()}}catch(err){}}}})}
+window.onload=updatePreview;
+</script>
+</body>
+</html>
